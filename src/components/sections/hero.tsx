@@ -1,225 +1,325 @@
 "use client";
 
-import React from "react";
-import { motion } from "framer-motion";
-import { DiagonalSection } from "@/components/shared/diagonal-section";
+import React, { useRef } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { ArrowDownRight, ArrowRight, Terminal } from "lucide-react";
+import { siteConfig } from "@/data/site-config";
+import { systems } from "@/data/projects";
+import { CvAction } from "@/components/shared/cv-action";
+import { DH_EASE } from "@/components/shared/motion-reveal";
+
+const CHAPTER_DOCK = [
+  { num: "01", label: "Profile", href: "#about" },
+  { num: "02", label: "Wargi Kopi POS", href: "#case-study" },
+  { num: "03", label: "Systems", href: "#projects" },
+  { num: "04", label: "Stack", href: "#skills" },
+  { num: "05", label: "Contact", href: "#contact" },
+];
+
+const COLLAGE_CARDS = [
+  {
+    code: "00",
+    title: "Wargi Kopi POS",
+    meta: "Live · Hono + Postgres",
+    href: "/projects/wargi-kopi",
+    baseClass: "top-[14%] left-[5%] xl:left-[8%] -rotate-6",
+    xRange: [160, 0] as [number, number],
+    yRange: [40, -18] as [number, number],
+    rotateRange: [0, -8] as [number, number],
+  },
+  {
+    code: "I",
+    title: "Hibi",
+    meta: "JLPT · JFT · SSW (WIP)",
+    href: "/projects/hibi",
+    baseClass: "bottom-[22%] left-[4%] xl:left-[7%] rotate-3",
+    xRange: [180, 0] as [number, number],
+    yRange: [-20, 14] as [number, number],
+    rotateRange: [0, -4] as [number, number],
+  },
+  {
+    code: "II",
+    title: "HomeVault",
+    meta: "Docker · SQLite · PWA",
+    href: "/projects/homevault",
+    baseClass: "top-[15%] right-[5%] xl:right-[8%] rotate-6",
+    xRange: [-160, 0] as [number, number],
+    yRange: [45, -16] as [number, number],
+    rotateRange: [0, 7] as [number, number],
+  },
+  {
+    code: "IV",
+    title: "The Lethe Protocol",
+    meta: "Godot 4 · GDScript",
+    href: "/projects/the-lethe-protocol",
+    baseClass: "bottom-[23%] right-[4%] xl:right-[7%] -rotate-3",
+    xRange: [-180, 0] as [number, number],
+    yRange: [-16, 12] as [number, number],
+    rotateRange: [0, 4] as [number, number],
+  },
+];
+
+function CollageCard({
+  card,
+  progress,
+}: {
+  card: (typeof COLLAGE_CARDS)[number];
+  progress: ReturnType<typeof useScroll>["scrollYProgress"];
+}) {
+  const x = useTransform(progress, [0.05, 0.7], card.xRange);
+  const y = useTransform(progress, [0.05, 0.7], card.yRange);
+  const rotate = useTransform(progress, [0.05, 0.7], card.rotateRange);
+  const opacity = useTransform(progress, [0.02, 0.35], [0, 1]);
+  const scale = useTransform(progress, [0.02, 0.45], [0.78, 1]);
+
+  return (
+    <motion.div
+      style={{ x, y, rotate, opacity, scale }}
+      className={`hidden lg:block absolute z-10 w-52 xl:w-56 ${card.baseClass}`}
+    >
+      <Link
+        href={card.href}
+        className="block rounded-2xl border-2 border-light-ink bg-paper text-ink p-4 shadow-poster-cobalt hover:-translate-y-1 transition-transform"
+      >
+        <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
+          <span className="rounded bg-accent px-1.5 py-0.5 text-accent-ink font-bold tabular-nums">
+            {card.code}
+          </span>
+          <span className="text-muted">Arcana</span>
+        </div>
+        <div className="font-heading text-xl font-bold uppercase tracking-wide mt-2.5 leading-none">
+          {card.title}
+        </div>
+        <div className="font-mono text-[10px] text-accent mt-1.5">{card.meta}</div>
+      </Link>
+    </motion.div>
+  );
+}
 
 export function Hero() {
+  const stageRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ["start start", "end end"],
+  });
+
+  const bgWordLeftX = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const bgWordRightX = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const portraitScale = useTransform(scrollYProgress, [0, 0.65], [1, 0.92]);
+  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -24]);
+  const clockRotate = useTransform(scrollYProgress, [0, 1], [0, 42]);
+
   return (
-    <DiagonalSection id="home" cutTop={false} bgClassName="bg-paper">
-      <div className="flex min-h-[90vh] flex-col md:flex-row items-center justify-between gap-12 pt-20 pb-12">
-        {/* Left Side: Headline and Subtext */}
-        <div className="flex flex-col gap-6 max-w-xl text-left">
+    <section
+      ref={stageRef}
+      id="home"
+      className="relative bg-light pattern-grid-light text-light-ink lg:h-[175vh] z-0"
+    >
+      <div className="relative lg:sticky lg:top-0 lg:h-[100svh] flex flex-col justify-between pt-20 sm:pt-28 pb-8 px-5 sm:px-8 overflow-x-clip">
+        {/* Giant background kinetic outline typography */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 flex flex-col justify-center overflow-hidden select-none z-0"
+        >
           <motion.span
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="text-xs uppercase tracking-widest text-accent font-semibold p3-glow"
+            style={{ x: bgWordLeftX }}
+            className="font-heading font-bold uppercase whitespace-nowrap text-[24vw] lg:text-[18vw] leading-[0.8] tracking-tight text-stroke-dark -ml-6"
           >
-            Dark Hour Developer
+            ZHARFAN
           </motion.span>
-
-          <motion.h1
-            initial={{ opacity: 0, y: 25 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-            className="font-heading text-5xl sm:text-7xl md:text-8xl font-black uppercase tracking-tight leading-[0.95] text-ink"
+          <motion.span
+            style={{ x: bgWordRightX }}
+            className="font-heading font-bold uppercase whitespace-nowrap text-[22vw] lg:text-[16vw] leading-[0.8] tracking-tight text-accent-strong/10 text-right -mr-4"
           >
-            ZHARFAN FAZA WIBAWA
-          </motion.h1>
+            PORTFOLIO
+          </motion.span>
+        </div>
 
-          <motion.p
-            initial={{ opacity: 0, y: 25 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
-            className="font-body text-base sm:text-lg text-ink-2 max-w-lg leading-relaxed font-normal"
-          >
-            Crafting lightweight, high-performance backend systems with Hono, Elysia, and PostgreSQL,
-            backed by clean frontend integrations in Next.js.
-          </motion.p>
+        {/* Floating collage cards that emerge on scroll (Desktop) */}
+        {COLLAGE_CARDS.map((card) => (
+          <CollageCard key={card.code} card={card} progress={scrollYProgress} />
+        ))}
 
-          {/* Quick Credential Badges for HR / Recruiters */}
+        {/* Top center eyebrow */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, ease: DH_EASE }}
+          className="relative z-20 mx-auto flex flex-wrap items-center justify-center gap-2.5"
+        >
+          <span className="inline-flex items-center gap-2 rounded-full border-2 border-light-ink bg-light-2 px-4 py-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.16em] text-light-ink shadow-poster-sm">
+            <span className="h-2 w-2 rounded-full bg-accent-strong" aria-hidden="true" />
+            <span>{siteConfig.eyebrow}</span>
+          </span>
+        </motion.div>
+
+        {/* Center editorial stage */}
+        <div className="relative z-20 mx-auto w-full max-w-6xl my-auto py-6 lg:py-0 grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-4">
+          {/* Left flanking callout */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2"
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.55, delay: 0.1, ease: DH_EASE }}
+            className="lg:col-span-4 flex flex-col items-center lg:items-end text-center lg:text-right gap-3 order-2 lg:order-1"
           >
-            <div className="flex flex-col p-2.5 rounded-lg bg-paper-2/80 border border-rule/70">
-              <span className="font-heading text-lg sm:text-xl font-bold text-accent leading-none">3.47</span>
-              <span className="font-mono text-[11px] text-muted uppercase tracking-wider mt-1">GPA • CS @ UPI</span>
+            <div className="inline-flex items-center gap-2 rounded-xl border-2 border-light-ink bg-paper text-ink px-4 py-2 font-mono text-xs uppercase tracking-wider shadow-poster-cobalt">
+              <Terminal className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <span>Hono · TypeScript · PostgreSQL</span>
             </div>
-            <div className="flex flex-col p-2.5 rounded-lg bg-paper-2/80 border border-rule/70">
-              <span className="font-heading text-lg sm:text-xl font-bold text-ink leading-none">Production</span>
-              <span className="font-mono text-[11px] text-muted uppercase tracking-wider mt-1">POS & REST API</span>
-            </div>
-            <div className="flex flex-col p-2.5 rounded-lg bg-paper-2/80 border border-rule/70">
-              <span className="font-heading text-lg sm:text-xl font-bold text-accent leading-none">7+</span>
-              <span className="font-mono text-[11px] text-muted uppercase tracking-wider mt-1">Arcana Systems</span>
-            </div>
-            <div className="flex flex-col p-2.5 rounded-lg bg-paper-2/80 border border-rule/70">
-              <span className="font-heading text-lg sm:text-xl font-bold text-ink leading-none">Hono / Go / C</span>
-              <span className="font-mono text-[11px] text-muted uppercase tracking-wider mt-1">Cross-Platform</span>
+            <p className="font-body text-sm sm:text-base text-light-ink-2 max-w-xs leading-relaxed font-medium">
+              Shipping production POS infrastructure on self-hosted Linux, backed by clean web
+              interfaces in Next.js.
+            </p>
+            <div className="hidden lg:flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-accent-strong">
+              <span className="h-px w-8 bg-accent-strong" aria-hidden="true" />
+              <span>Scroll to reveal systems</span>
             </div>
           </motion.div>
 
-          {/* Call to Action Buttons */}
+          {/* Centerpiece: Real Portrait in slanted P3 Reload poster frame */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="flex flex-wrap items-center gap-3.5 pt-2"
+            style={{ scale: portraitScale, y: portraitY }}
+            initial={{ opacity: 0, y: 24, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            transition={{ duration: 0.65, delay: 0.08, ease: DH_EASE }}
+            className="lg:col-span-4 relative flex flex-col items-center order-1 lg:order-2"
           >
-            <a
-              href="#case-study"
-              className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-accent text-accent-ink font-heading text-sm uppercase tracking-wider font-bold shadow-lg p3-glow hover:brightness-110 active:scale-95 transition-all"
-            >
-              <span>Explore Architecture</span>
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-              </svg>
-            </a>
+            <div className="relative w-52 sm:w-72 lg:w-[19rem] xl:w-[21rem] aspect-[4/5]">
+              {/* Hard cobalt offset plate */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 rounded-[1.75rem] bg-accent-strong border-2 border-light-ink translate-x-3 translate-y-3 -rotate-2"
+              />
+              {/* Crisp real portrait */}
+              <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] border-2 border-light-ink bg-paper shadow-poster-dark rotate-1">
+                <Image
+                  src="/images/profile.png"
+                  alt="Zharfan Faza Wibawa portrait"
+                  fill
+                  sizes="(max-width: 640px) 208px, (max-width: 1024px) 288px, 340px"
+                  className="object-cover object-top"
+                  priority
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-paper border-t-2 border-accent px-4 py-3 text-ink">
+                  <div className="font-mono text-[9px] uppercase tracking-[0.2em] text-accent font-bold">
+                    Bandung · Indonesia
+                  </div>
+                  <h1 className="font-heading text-xl sm:text-[1.7rem] font-bold uppercase tracking-wide leading-none mt-0.5">
+                    {siteConfig.name}
+                  </h1>
+                </div>
+              </div>
 
-            <a
-              href="/cv.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-paper-2/90 border border-rule/80 hover:border-accent hover:text-accent text-ink font-heading text-sm uppercase tracking-wider font-semibold active:scale-95 transition-all shadow-sm"
-            >
-              <svg className="w-4 h-4 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span>Resume / CV</span>
-            </a>
+              {/* Rotating Dark Hour mini clock emblem */}
+              <motion.div
+                style={{ rotate: clockRotate }}
+                aria-hidden="true"
+                className="absolute -top-5 -right-5 h-16 w-16 rounded-full border-2 border-light-ink bg-paper flex items-center justify-center shadow-poster-cobalt"
+              >
+                <svg viewBox="0 0 64 64" className="h-12 w-12">
+                  <circle
+                    cx="32"
+                    cy="32"
+                    r="26"
+                    fill="none"
+                    stroke="var(--color-accent)"
+                    strokeWidth="2"
+                    strokeDasharray="4 4"
+                  />
+                  <line
+                    x1="32"
+                    y1="32"
+                    x2="32"
+                    y2="14"
+                    stroke="var(--color-ink)"
+                    strokeWidth="2.5"
+                    strokeLinecap="round"
+                  />
+                  <line
+                    x1="32"
+                    y1="32"
+                    x2="44"
+                    y2="24"
+                    stroke="var(--color-accent)"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <circle cx="32" cy="32" r="3" fill="var(--color-accent)" />
+                </svg>
+              </motion.div>
+            </div>
+          </motion.div>
+
+          {/* Right flanking stat cluster & CTAs */}
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.55, delay: 0.14, ease: DH_EASE }}
+            className="lg:col-span-4 flex flex-col items-center lg:items-start gap-4 order-3"
+          >
+            <div className="grid grid-cols-2 gap-2.5 w-full max-w-xs">
+              <div className="rounded-xl border-2 border-light-ink bg-light-2 px-3.5 py-2.5 shadow-poster-sm">
+                <div className="font-heading text-2xl font-bold text-accent-strong leading-none tabular-nums">
+                  3.47
+                </div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-light-muted mt-1">
+                  GPA · CS @ UPI
+                </div>
+              </div>
+              <div className="rounded-xl border-2 border-light-ink bg-paper text-ink px-3.5 py-2.5 shadow-poster-sm">
+                <div className="font-heading text-2xl font-bold text-accent leading-none tabular-nums">
+                  {systems.length}
+                </div>
+                <div className="font-mono text-[10px] uppercase tracking-wider text-muted mt-1">
+                  Shipped Systems
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
+              <a
+                href="#case-study"
+                className="min-h-11 inline-flex items-center gap-2 rounded-full border-2 border-light-ink bg-accent-strong px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-poster-sm hover:-translate-y-0.5 transition-transform"
+              >
+                <span>Case Study</span>
+                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+
+              <Link
+                href="/projects"
+                className="min-h-11 inline-flex items-center gap-2 rounded-full border-2 border-light-ink bg-light-2 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-light-ink shadow-poster-sm hover:bg-paper hover:text-ink transition-colors"
+              >
+                <span>All {systems.length}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+
+              <CvAction className="min-h-11 px-4 py-2.5 border-2 border-light-ink bg-light-3 text-light-ink hover:bg-paper hover:text-accent" />
+            </div>
           </motion.div>
         </div>
 
-        {/* Right Side: Tier A CSS Art - The Clock of the Dark Hour */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="relative flex items-center justify-center w-72 h-72 md:w-96 md:h-96"
-        >
-          {/* Clock Outer Glow and Radial Aura */}
-          <div className="absolute inset-0 bg-accent/5 rounded-full blur-3xl pointer-events-none" />
+        {/* Bottom quick-jump chapter dock */}
+        <div className="relative z-20 mx-auto w-full max-w-6xl flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-light-ink/15">
+          <div className="flex flex-wrap items-center gap-2">
+            {CHAPTER_DOCK.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                className="inline-flex items-center gap-1.5 rounded-full border border-light-ink/30 bg-light-2/90 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-light-ink hover:border-accent-strong hover:text-accent-strong transition-colors"
+              >
+                <span className="text-accent-strong font-bold tabular-nums">{item.num}</span>
+                <span>{item.label}</span>
+              </a>
+            ))}
+          </div>
 
-          {/* SVG Clock Frame */}
-          <svg
-            viewBox="0 0 200 200"
-            className="w-full h-full relative z-10 transition-transform duration-700 hover:scale-105"
-          >
-            {/* Clock Face Background */}
-            <circle
-              cx="100"
-              cy="100"
-              r="90"
-              fill="var(--color-paper-3)"
-              stroke="var(--color-accent)"
-              strokeWidth="2.5"
-              className="p3-glow-border opacity-95"
-            />
-
-            {/* Inner Ring */}
-            <circle
-              cx="100"
-              cy="100"
-              r="78"
-              fill="var(--color-paper-2)"
-              stroke="var(--color-rule)"
-              strokeWidth="1"
-              strokeDasharray="4,4"
-            />
-
-            {/* Hour Markers (XII, III, VI, IX) */}
-            <text x="100" y="32" textAnchor="middle" className="font-heading text-sm font-bold fill-ink select-none tracking-tighter">XII</text>
-            <text x="174" y="105" textAnchor="middle" className="font-heading text-sm font-bold fill-ink select-none">III</text>
-            <text x="100" y="178" textAnchor="middle" className="font-heading text-sm font-bold fill-ink select-none">VI</text>
-            <text x="26" y="105" textAnchor="middle" className="font-heading text-sm font-bold fill-ink select-none">IX</text>
-
-            {/* Smaller Tick marks */}
-            {[30, 60, 120, 150, 210, 240, 300, 330].map((deg) => {
-              const rad = (deg * Math.PI) / 180;
-              const x1 = 100 + 72 * Math.sin(rad);
-              const y1 = 100 - 72 * Math.cos(rad);
-              const x2 = 100 + 78 * Math.sin(rad);
-              const y2 = 100 - 78 * Math.cos(rad);
-              return (
-                <line
-                  key={deg}
-                  x1={x1}
-                  y1={y1}
-                  x2={x2}
-                  y2={y2}
-                  stroke="var(--color-muted)"
-                  strokeWidth="1"
-                />
-              );
-            })}
-
-            {/* Glowing Blue Butterflies Silhouettes in Clock Face */}
-            <path
-              d="M 65 65 Q 60 55 52 62 Q 48 68 56 70 Q 52 76 60 74 Q 63 70 65 65 Z"
-              fill="var(--color-accent)"
-              className="opacity-20 animate-pulse"
-            />
-            <path
-              d="M 135 135 Q 140 125 148 132 Q 152 138 144 140 Q 148 146 140 144 Q 137 140 135 135 Z"
-              fill="var(--color-accent)"
-              className="opacity-25"
-              transform="rotate(15, 135, 135)"
-            />
-
-            {/* Clock Hands Group (origin centered) */}
-            <g transform="translate(100, 100)">
-              {/* Hour Hand */}
-              <line
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="-42"
-                stroke="var(--color-ink)"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-                className="hand-hours"
-                style={{ transformOrigin: "0 0" }}
-              />
-
-              {/* Minute Hand */}
-              <line
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="-62"
-                stroke="var(--color-ink)"
-                strokeWidth="2"
-                strokeLinecap="round"
-                className="hand-minutes"
-                style={{ transformOrigin: "0 0" }}
-              />
-
-              {/* Second Hand (Electric Blue Accent) */}
-              <line
-                x1="0"
-                y1="0"
-                x2="0"
-                y2="-72"
-                stroke="var(--color-accent)"
-                strokeWidth="1"
-                strokeLinecap="round"
-                className="hand-seconds"
-                style={{ transformOrigin: "0 0" }}
-              />
-
-              {/* Center Pin */}
-              <circle cx="0" cy="0" r="4.5" fill="var(--color-paper)" stroke="var(--color-accent)" strokeWidth="2" />
-            </g>
-          </svg>
-
-          {/* Glowing Ring around the Clock */}
-          <div className="absolute inset-4 rounded-full border border-accent/10 pointer-events-none p3-glow-border" />
-        </motion.div>
+          <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-light-muted">
+            {siteConfig.availabilityStatus}
+          </span>
+        </div>
       </div>
-    </DiagonalSection>
+    </section>
   );
 }

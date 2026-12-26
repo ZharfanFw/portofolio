@@ -1,51 +1,50 @@
-/* Hallmark · tokens · custom · vibe: "Persona 3 Dark Hour" */
+/* Persona 3 Reload Editorial — High-Contrast Dual Surface Tokens */
 
 :root {
-  /* Colors - Persona 3 Dark Hour with Enhanced Readability */
-  --color-paper: oklch(11% 0.035 245);       /* Deep Navy background */
-  --color-paper-2: oklch(15% 0.04 245);     /* Elevated Navy background */
-  --color-paper-3: oklch(19% 0.045 245);    /* Card Navy background */
-  --color-ink: oklch(98% 0.01 245);         /* Crisp high contrast silver-white primary text */
-  --color-ink-2: oklch(88% 0.02 245);       /* Silver-blue secondary text (easy to read) */
-  --color-muted: oklch(74% 0.03 245);       /* Muted text with clear WCAG contrast */
-  --color-neutral: oklch(62% 0.02 245);     /* Medium neutral */
-  --color-rule: oklch(28% 0.03 245);        /* Navy-grey borders/rules */
-  --color-rule-2: oklch(22% 0.03 245);      /* Muted borders/rules */
-  --color-accent: oklch(64% 0.20 245);      /* Electric blue accent (more radiant & readable) */
-  --color-accent-ink: oklch(98% 0.01 245);  /* Text on solid accent backgrounds (crisp white) */
-  --color-focus: oklch(72% 0.22 245);       /* Highly visible focus ring color */
+  /* Deep Midnight Ink Surface (Dark Chapters) */
+  --color-paper: oklch(10.5% 0.032 252);       /* Midnight pitch navy */
+  --color-paper-2: oklch(15% 0.038 250);       /* Lifted midnight surface */
+  --color-paper-3: oklch(20% 0.042 248);       /* Card surface on dark */
+  --color-ink: oklch(97% 0.008 245);           /* High-contrast crisp white */
+  --color-ink-2: oklch(86% 0.018 245);         /* Secondary text on dark */
+  --color-muted: oklch(72% 0.028 245);         /* Metadata on dark (>7:1) */
+  --color-rule: oklch(30% 0.04 248);           /* Border on dark */
+  --color-rule-2: oklch(22% 0.032 250);        /* Subtle divider on dark */
+
+  /* Crisp Ice-Paper Surface (Light Chapters) */
+  --color-light: oklch(96.5% 0.009 245);       /* Ice-white editorial paper */
+  --color-light-2: oklch(99.5% 0.003 245);     /* Elevated card on light */
+  --color-light-3: oklch(92% 0.016 246);       /* Subtle tinted panel on light */
+  --color-light-ink: oklch(13% 0.038 252);     /* Deep ink on light (>16:1) */
+  --color-light-ink-2: oklch(28% 0.035 250);   /* Body ink on light (>11:1) */
+  --color-light-muted: oklch(44% 0.032 248);   /* Metadata on light (>6.5:1) */
+  --color-light-rule: oklch(83% 0.022 246);    /* Hairline border on light */
+
+  /* Signature Electric Cyan / P3 Royal Cobalt */
+  --color-accent: oklch(72% 0.175 234);        /* Electric cyan-blue (dark bg / highlights) */
+  --color-accent-strong: oklch(46% 0.215 254); /* Deep cobalt (light bg / text on white >6.5:1) */
+  --color-accent-ink: oklch(11% 0.035 252);    /* Dark navy ink on electric cyan (>8:1) */
+  --color-accent-soft: oklch(72% 0.175 234 / 0.14);
+  --color-focus: oklch(68% 0.19 238);
+
+  /* Semantic Status */
+  --color-status-ok: oklch(76% 0.14 162);
+  --color-status-ok-dark: oklch(42% 0.13 160);
+  --color-status-warn: oklch(80% 0.14 82);
+  --color-status-err: oklch(70% 0.18 25);
 
   /* Typography */
-  --font-display: var(--font-oswald), sans-serif;
-  --font-body: var(--font-inter), sans-serif;
-  --font-code: var(--font-mono), monospace;
+  --font-display: var(--font-oswald), system-ui, sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-code: var(--font-mono), ui-monospace, monospace;
 
-  /* Spacing (4px grid base) */
-  --space-3xs: 0.25rem;  /* 4px */
-  --space-2xs: 0.5rem;   /* 8px */
-  --space-xs: 0.75rem;   /* 12px */
-  --space-sm: 1rem;      /* 16px */
-  --space-md: 1.5rem;    /* 24px */
-  --space-lg: 2rem;      /* 32px */
-  --space-xl: 3rem;      /* 48px */
-  --space-2xl: 4rem;     /* 64px */
-  --space-3xl: 6rem;     /* 96px */
-  --space-4xl: 8rem;     /* 128px */
-  --space-5xl: 12rem;    /* 192px */
+  /* Radii & Motion */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-panel: 34px;
 
-  /* Radii */
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
-
-  /* Easing */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.3, 0, 0.84, 0);
-  --ease-in-out: cubic-bezier(0.87, 0, 0.13, 1);
-
-  /* Animation Durations */
-  --dur-fast: 150ms;
-  --dur-normal: 250ms;
-  --dur-slow: 400ms;
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }

@@ -1,124 +1,196 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { DiagonalSection } from "@/components/shared/diagonal-section";
-import { TarotCard } from "@/components/shared/tarot-card";
-import { projects } from "@/data/projects";
-import { MotionReveal } from "@/components/shared/motion-reveal";
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { motion, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
+import { ArrowLeft, ArrowRight } from "lucide-react";
+import { DossierSection } from "@/components/shared/dossier-section";
 import { SectionHeader } from "@/components/shared/section-header";
+import { TarotCard } from "@/components/shared/tarot-card";
+import { getArchiveSystems, systems } from "@/data/projects";
 
 export function Projects() {
+  const archiveSystems = getArchiveSystems();
+  const count = archiveSystems.length;
+
+  const pinRef = useRef<HTMLDivElement | null>(null);
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+
+  const [maxShift, setMaxShift] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
-  const [visibleCount, setVisibleCount] = useState(3);
-  const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const handleResize = () => {
-      if (window.innerWidth < 640) {
-        setVisibleCount(1);
-      } else if (window.innerWidth < 1024) {
-        setVisibleCount(2);
-      } else {
-        setVisibleCount(3);
-      }
+    const measure = () => {
+      const track = trackRef.current;
+      const viewport = viewportRef.current;
+      if (!track || !viewport) return;
+      const shift = Math.max(0, track.scrollWidth - viewport.clientWidth + 48);
+      setMaxShift(shift);
     };
 
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    measure();
+    window.addEventListener("resize", measure);
+    const observer = new ResizeObserver(measure);
+    if (trackRef.current) observer.observe(trackRef.current);
+    if (viewportRef.current) observer.observe(viewportRef.current);
+
+    return () => {
+      window.removeEventListener("resize", measure);
+      observer.disconnect();
+    };
   }, []);
 
-  const maxIndex = Math.max(0, projects.length - visibleCount);
+  const { scrollYProgress } = useScroll({
+    target: pinRef,
+    offset: ["start start", "end end"],
+  });
 
-  // Clamp active index if resize makes it out of bounds
-  useEffect(() => {
-    setActiveIndex((prev) => Math.min(prev, maxIndex));
-  }, [maxIndex]);
+  const x = useTransform(scrollYProgress, [0.05, 0.95], [0, -maxShift]);
+  const barScale = useTransform(scrollYProgress, [0.05, 0.95], [1 / count, 1]);
 
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev >= maxIndex ? 0 : prev + 1));
+  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+    const normalized = Math.min(1, Math.max(0, (latest - 0.05) / 0.9));
+    const idx = Math.min(count - 1, Math.round(normalized * (count - 1)));
+    setActiveIndex(idx);
+  });
+
+  const jumpToCard = (targetIdx: number) => {
+    const wrapper = pinRef.current;
+    if (!wrapper) return;
+    const clamped = Math.max(0, Math.min(count - 1, targetIdx));
+    const wrapperTop = wrapper.getBoundingClientRect().top + window.scrollY;
+    const scrollable = wrapper.offsetHeight - window.innerHeight;
+    const targetProgress = 0.05 + (clamped / Math.max(1, count - 1)) * 0.9;
+    const targetY = wrapperTop + scrollable * targetProgress;
+    window.scrollTo({ top: targetY, behavior: "smooth" });
   };
 
-  const handlePrev = () => {
-    setActiveIndex((prev) => (prev === 0 ? maxIndex : prev - 1));
-  };
+  const activeSystem = archiveSystems[activeIndex] ?? archiveSystems[0];
 
   return (
-    <DiagonalSection id="projects" bgClassName="bg-paper">
-      <div className="flex flex-col gap-8 py-8 w-full">
-        {/* Slanted P3 Section Header */}
-        <SectionHeader 
-          number="05" 
-          title="PROJECTS" 
-          subtitle="FEATURED SYSTEMS & ARCHITECTURE ARCHIVES" 
+    <DossierSection
+      id="projects"
+      indexLabel="03"
+      tabLabel="Selected Systems"
+      surface="dark"
+      zIndex={30}
+      allowSticky
+    >
+      {/* Desktop pinned horizontal showcase */}
+      <div ref={pinRef} className="hidden lg:block relative h-[340vh]">
+        <div className="sticky top-0 h-[100svh] flex flex-col justify-center overflow-hidden px-10">
+          {/* Giant reactive Arcana Roman numeral watermark */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute right-10 bottom-6 font-heading text-[18rem] xl:text-[22rem] font-bold leading-none text-stroke-light select-none"
+          >
+            {activeSystem.numeral}
+          </div>
+
+          <div className="mx-auto w-full max-w-7xl flex flex-col gap-6 relative z-10">
+            {/* Top header & controls */}
+            <div className="flex items-end justify-between gap-6">
+              <SectionHeader
+                number="03"
+                title="Selected"
+                accentWord="Systems"
+                subtitle="Scroll to slide · Click any card to flip"
+                surface="dark"
+                className="mb-0"
+              />
+
+              <div className="flex flex-col items-end gap-3 shrink-0 pb-1">
+                <div className="flex items-center gap-3">
+                  <span className="font-heading text-3xl font-bold text-accent tabular-nums">
+                    {String(activeIndex + 1).padStart(2, "0")}
+                  </span>
+                  <span className="font-mono text-sm text-muted tabular-nums">
+                    / {String(count).padStart(2, "0")}
+                  </span>
+
+                  <div className="flex items-center gap-1.5 ml-2">
+                    <button
+                      type="button"
+                      onClick={() => jumpToCard(activeIndex - 1)}
+                      disabled={activeIndex === 0}
+                      aria-label="Previous system"
+                      className="min-h-10 min-w-10 rounded-full border-2 border-rule bg-paper-2 text-ink hover:border-accent hover:text-accent disabled:opacity-35 transition-colors inline-flex items-center justify-center cursor-pointer"
+                    >
+                      <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => jumpToCard(activeIndex + 1)}
+                      disabled={activeIndex >= count - 1}
+                      aria-label="Next system"
+                      className="min-h-10 min-w-10 rounded-full border-2 border-accent bg-accent text-accent-ink hover:brightness-110 disabled:opacity-35 transition-all inline-flex items-center justify-center cursor-pointer"
+                    >
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3 w-56">
+                  <div className="h-1.5 flex-1 rounded-full bg-paper-3 overflow-hidden">
+                    <motion.div
+                      style={{ scaleX: barScale }}
+                      className="h-full bg-accent origin-left"
+                    />
+                  </div>
+                  <Link
+                    href="/projects"
+                    className="font-mono text-[10px] font-bold uppercase tracking-wider text-accent hover:underline shrink-0"
+                  >
+                    All {systems.length} →
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Horizontal moving card track */}
+            <div ref={viewportRef} className="w-full py-2">
+              <motion.div
+                ref={trackRef}
+                style={{ x }}
+                className="flex gap-7 w-max pr-16"
+              >
+                {archiveSystems.map((system, idx) => (
+                  <div key={system.slug} className="w-[430px] xl:w-[460px] shrink-0">
+                    <TarotCard system={system} index={idx} />
+                  </div>
+                ))}
+              </motion.div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile / Tablet fallback grid (zero scroll-hijack) */}
+      <div className="lg:hidden mx-auto max-w-6xl px-5 sm:px-8 py-16 flex flex-col gap-8">
+        <SectionHeader
+          number="03"
+          title="Selected"
+          accentWord="Systems"
+          subtitle="Tap any card to flip for engineering notes"
+          surface="dark"
+          className="mb-0"
         />
 
-        {/* Unified Responsive Carousel */}
-        <MotionReveal variant="fade-up" delay={0.15} className="w-full max-w-6xl mx-auto px-1 sm:px-4">
-          <div className="relative overflow-hidden w-full py-4">
-            <div 
-              className="flex transition-transform duration-500 ease-out"
-              style={{ 
-                transform: mounted 
-                  ? `translateX(-${activeIndex * (100 / visibleCount)}%)` 
-                  : "translateX(0%)" 
-              }}
-            >
-              {projects.map((p) => (
-                <div 
-                  key={p.slug} 
-                  className="w-full sm:w-1/2 lg:w-1/3 shrink-0 px-3"
-                >
-                  <TarotCard
-                    numeral={p.numeral}
-                    arcanaName={p.arcanaName}
-                    projectName={p.name}
-                    projectDesc={p.desc}
-                    tech={p.tech}
-                    period={p.period}
-                    projectLink={p.link}
-                  />
-                </div>
-              ))}
-            </div>
-          </div>
-          
-          {/* Navigation Controls */}
-          <div className="flex items-center justify-between mt-6 max-w-md mx-auto px-4">
-            <button
-              onClick={handlePrev}
-              className="w-10 h-10 flex items-center justify-center rounded-full border border-rule bg-paper-3/90 text-ink hover:text-accent hover:border-accent active:scale-95 transition-all duration-200"
-              aria-label="Previous Projects"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 19l-7-7 7-7" />
-              </svg>
-            </button>
-            <div className="flex gap-2">
-              {Array.from({ length: maxIndex + 1 }).map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    idx === activeIndex ? "w-6 bg-accent" : "w-2 bg-rule"
-                  }`}
-                  aria-label={`Go to slide ${idx + 1}`}
-                />
-              ))}
-            </div>
-            <button
-              onClick={handleNext}
-              className="w-10 h-10 flex items-center justify-center rounded-full border border-rule bg-paper-3/90 text-ink hover:text-accent hover:border-accent active:scale-95 transition-all duration-200"
-              aria-label="Next Projects"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 5l7 7-7 7" />
-              </svg>
-            </button>
-          </div>
-        </MotionReveal>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {archiveSystems.map((system, idx) => (
+            <TarotCard key={system.slug} system={system} index={idx} />
+          ))}
+        </div>
+
+        <Link
+          href="/projects"
+          className="min-h-12 w-full sm:w-fit inline-flex items-center justify-center gap-2 rounded-full border-2 border-accent bg-accent px-6 py-3 font-mono text-xs font-bold uppercase tracking-wider text-accent-ink"
+        >
+          <span>Browse All {systems.length} Systems</span>
+          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </Link>
       </div>
-    </DiagonalSection>
+    </DossierSection>
   );
 }

@@ -1,244 +1,334 @@
 "use client";
 
 import React, { useState } from "react";
-import { DiagonalSection } from "@/components/shared/diagonal-section";
-import { MotionReveal, MotionStaggerContainer, MotionStaggerItem } from "@/components/shared/motion-reveal";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, CheckCircle2, Database, Layers, Printer, Server } from "lucide-react";
+import { DossierSection } from "@/components/shared/dossier-section";
+import { DH_EASE, MotionReveal } from "@/components/shared/motion-reveal";
 import { SectionHeader } from "@/components/shared/section-header";
+import { SystemPreview } from "@/components/shared/system-preview";
+import { flagshipPillars } from "@/data/site-config";
+import { getFeaturedSystem } from "@/data/projects";
 
-interface ArchitecturalFeature {
-  title: string;
-  badge: string;
-  problem: string;
-  solution: string;
-  impact: string;
-}
+type TabId = "flow" | "schema" | "stack";
 
-const architecturalFeatures: ArchitecturalFeature[] = [
+const TABS: Array<{ id: TabId; label: string }> = [
+  { id: "flow", label: "Pipeline Flow" },
+  { id: "schema", label: "Snapshot Pattern" },
+  { id: "stack", label: "Tech Matrix" },
+];
+
+const PIPELINE_STEPS = [
   {
-    title: "Order Snapshot Integrity Pattern",
-    badge: "Database & Drizzle ORM",
-    problem: "In traditional relational designs, changing a menu item's price or name in master tables retroactively corrupts historical bookkeeping reports.",
-    solution: "Engineered immutable transaction line-items that capture deep JSON snapshots of price, variant choices, and tax rules at exact checkout timestamp.",
-    impact: "Zero historical data drift; audit-ready sales records even through dynamic menu adjustments."
+    step: "01",
+    title: "PWA Tablet POS",
+    subtitle: "Client Layer",
+    detail: "Standalone Next.js tablet UI with menu browsing, cart management, and offline-friendly caching.",
+    icon: Layers,
   },
   {
-    title: "Zero-Driver Thermal Receipt Pipeline",
-    badge: "Hardware & Web API",
-    problem: "Installing proprietary printer drivers across multiple Android/iPad tablets in a cafe is error-prone and breaks during OS updates.",
-    solution: "Designed raw CSS Print API media queries (@media print) optimized for 58mm/80mm ESC/POS hardware, combined with automatic kitchen/customer slip splitting.",
-    impact: "Instant plug-and-play receipt printing from any browser or tablet with sub-100ms print dispatch."
+    step: "02",
+    title: "Hono REST API",
+    subtitle: "Service Layer",
+    detail: "Web-standard API gateway migrated from Elysia for hardware-agnostic Node.js execution over LAN.",
+    icon: Server,
   },
   {
-    title: "Runtime Adaptability: Elysia to Hono Migration",
-    badge: "Runtime & Infrastructure",
-    problem: "Initially developed with Elysia on Bun, the on-premise home server environment had hardware CPU architecture constraints that prevented Bun from running reliably.",
-    solution: "Refactored routing to Hono's universal web standard API. Enabled seamless execution on standard Node.js & Docker environments while keeping lightweight overhead and TypeBox/Zod validations.",
-    impact: "Hardware-agnostic deployment across home server CPUs with <20ms response time and rock-solid service stability."
-  }
+    step: "03",
+    title: "PostgreSQL + Drizzle",
+    subtitle: "Persistence",
+    detail: "Atomic ACID order commits storing immutable price and item snapshots inside every checkout record.",
+    icon: Database,
+  },
+  {
+    step: "04",
+    title: "Thermal Dispatch",
+    subtitle: "Hardware Output",
+    detail: "Zero-driver 58mm/80mm @media print receipts splitting unpaid kitchen slips from customer bills.",
+    icon: Printer,
+  },
 ];
 
 export function CaseStudy() {
-  const [activeTab, setActiveTab] = useState<"flow" | "schema" | "stack">("flow");
+  const [activeTab, setActiveTab] = useState<TabId>("flow");
+  const flagship = getFeaturedSystem();
 
   return (
-    <DiagonalSection id="case-study" bgClassName="bg-paper" direction="left">
-      <div className="flex flex-col gap-8 py-4 w-full">
-        {/* Section Header */}
-        <SectionHeader 
-          number="04" 
-          title="CASE STUDY" 
-          subtitle="ARCHITECTURAL DEEP DIVE // WARGI KOPI PRODUCTION POS" 
+    <DossierSection
+      id="case-study"
+      indexLabel="02"
+      tabLabel="Flagship POS"
+      surface="light"
+      zIndex={20}
+    >
+      <div className="relative">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none hidden md:block absolute -top-6 right-0 font-heading text-[11rem] font-bold leading-none text-stroke-dark select-none tabular-nums"
+        >
+          00
+        </span>
+
+        <SectionHeader
+          number="02"
+          title="Wargi Kopi"
+          accentWord="POS"
+          subtitle="Flagship Production Case Study · Family Business"
+          surface="light"
         />
 
-        {/* Introduction Banner */}
-        <MotionReveal variant="fade-up" className="bg-paper-2 border border-rule/80 rounded-xl p-6 md:p-8 shadow-lg flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
-          <div className="flex flex-col gap-2 max-w-2xl">
-            <span className="font-mono text-xs uppercase tracking-widest text-accent font-semibold">
-              // Real-World Systems Engineering
-            </span>
-            <h3 className="font-heading text-2xl sm:text-3xl font-bold text-ink uppercase tracking-wide">
-              Engineering A Resilient Point-of-Sale System
-            </h3>
-            <p className="font-body text-sm sm:text-base text-ink-2 leading-relaxed">
-              WarKop POS is a complete operational suite built for coffee shop retail. 
-              Instead of generic CRUD, it tackles mission-critical retail challenges: split-slip kitchen routing, offline-capable tablet UX, and historical revenue immutability.
+        {/* Hero split with floating tilted schematic mockup */}
+        <MotionReveal
+          variant="fade-up"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center mb-14"
+        >
+          <div className="lg:col-span-5 flex flex-col gap-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full border-2 border-light-ink bg-paper px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-accent">
+                Arcana {flagship.numeral} · {flagship.arcanaName}
+              </span>
+              <span className="rounded-full border-2 border-light-ink bg-light-2 px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-light-ink">
+                {flagship.status}
+              </span>
+            </div>
+
+            <p className="font-body text-base sm:text-lg text-light-ink-2 leading-relaxed font-medium">
+              {flagship.summary}
             </p>
+
+            <div className="grid grid-cols-3 gap-2.5 font-mono">
+              <div className="rounded-xl border-2 border-light-ink bg-light-2 px-3 py-2.5 shadow-poster-sm">
+                <div className="text-[9px] uppercase tracking-wider text-light-muted">Topology</div>
+                <div className="text-xs font-bold text-light-ink mt-0.5">Monolith</div>
+              </div>
+              <div className="rounded-xl border-2 border-light-ink bg-light-2 px-3 py-2.5 shadow-poster-sm">
+                <div className="text-[9px] uppercase tracking-wider text-light-muted">Runtime</div>
+                <div className="text-xs font-bold text-accent-strong mt-0.5">Hono/Node</div>
+              </div>
+              <div className="rounded-xl border-2 border-light-ink bg-light-2 px-3 py-2.5 shadow-poster-sm">
+                <div className="text-[9px] uppercase tracking-wider text-light-muted">Storage</div>
+                <div className="text-xs font-bold text-light-ink mt-0.5">PG 16</div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <Link
+                href={`/projects/${flagship.slug}`}
+                className="min-h-11 inline-flex items-center gap-2 rounded-full border-2 border-light-ink bg-accent-strong px-6 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-poster-sm hover:-translate-y-0.5 transition-transform"
+              >
+                <span>Read Full Case Study</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
 
-          <div className="flex flex-col gap-2 shrink-0 bg-paper-3 p-4 rounded-lg border border-rule/60 w-full md:w-auto">
-            <div className="flex items-center justify-between gap-4 text-xs font-mono">
-              <span className="text-muted">Target Architecture:</span>
-              <span className="text-accent font-bold">Modular Monolith</span>
-            </div>
-            <div className="flex items-center justify-between gap-4 text-xs font-mono">
-              <span className="text-muted">Framework Runtime:</span>
-              <span className="text-ink font-bold">Hono (Web Standards)</span>
-            </div>
-            <div className="flex items-center justify-between gap-4 text-xs font-mono">
-              <span className="text-muted">Database Engine:</span>
-              <span className="text-ink font-bold">PostgreSQL 16</span>
+          {/* Tilted floating schematic browser + receipt preview */}
+          <div className="lg:col-span-7 group">
+            <div className="relative rounded-3xl border-2 border-light-ink bg-paper p-2 shadow-poster-cobalt lg:rotate-1 lg:group-hover:rotate-0 transition-transform duration-500">
+              <SystemPreview
+                title={flagship.name}
+                slug={flagship.slug}
+                numeral={flagship.numeral}
+                previewKind={flagship.previewKind}
+                tech={flagship.tech}
+                image={flagship.image}
+                className="border-0 rounded-2xl"
+              />
             </div>
           </div>
         </MotionReveal>
 
-        {/* Interactive Architecture Visualization */}
-        <MotionReveal variant="fade-up" delay={0.15} className="flex flex-col gap-4">
-          <div className="flex items-center justify-between border-b border-rule pb-2">
-            <span className="font-mono text-xs font-bold uppercase tracking-wider text-accent">
-              System Pipeline & Data Flow
+        {/* Interactive architecture tabs */}
+        <MotionReveal variant="fade-up" delay={0.08} className="flex flex-col gap-5 mb-12">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b-2 border-light-ink/15 pb-3">
+            <span className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-accent-strong">
+              System Pipeline &amp; Design Decisions
             </span>
-            <div className="flex gap-2">
-              <button
-                onClick={() => setActiveTab("flow")}
-                className={`px-3 py-1 rounded text-xs font-mono uppercase tracking-wider transition-all ${
-                  activeTab === "flow" ? "bg-accent text-accent-ink font-bold" : "bg-paper-3 text-ink-2 hover:text-ink"
-                }`}
-              >
-                Pipeline Flow
-              </button>
-              <button
-                onClick={() => setActiveTab("schema")}
-                className={`px-3 py-1 rounded text-xs font-mono uppercase tracking-wider transition-all ${
-                  activeTab === "schema" ? "bg-accent text-accent-ink font-bold" : "bg-paper-3 text-ink-2 hover:text-ink"
-                }`}
-              >
-                Snapshot Pattern
-              </button>
-              <button
-                onClick={() => setActiveTab("stack")}
-                className={`px-3 py-1 rounded text-xs font-mono uppercase tracking-wider transition-all ${
-                  activeTab === "stack" ? "bg-accent text-accent-ink font-bold" : "bg-paper-3 text-ink-2 hover:text-ink"
-                }`}
-              >
-                Tech Matrix
-              </button>
+
+            <div
+              role="tablist"
+              aria-label="Wargi Kopi architecture views"
+              className="inline-flex flex-wrap gap-1 rounded-full border-2 border-light-ink bg-light-2 p-1 shadow-poster-sm"
+            >
+              {TABS.map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    id={`tab-${tab.id}`}
+                    aria-selected={isActive}
+                    aria-controls={`panel-${tab.id}`}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`relative min-h-10 sm:min-h-9 px-4 py-1.5 rounded-full font-mono text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer ${
+                      isActive ? "text-white" : "text-light-ink-2 hover:text-light-ink"
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="case-study-tab-pill-v2"
+                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                        className="absolute inset-0 rounded-full bg-paper -z-0"
+                      />
+                    )}
+                    <span className="relative z-10">{tab.label}</span>
+                  </button>
+                );
+              })}
             </div>
           </div>
 
-          {/* Tab Content 1: Pipeline Flow */}
-          {activeTab === "flow" && (
-            <div className="bg-paper-3 border border-rule/70 rounded-xl p-6 shadow-md">
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 relative">
-                <div className="flex flex-col p-4 rounded-lg bg-paper-2 border border-rule/70 relative group hover:border-accent transition-colors">
-                  <span className="font-mono text-xs text-accent font-bold">01. Tablet Client</span>
-                  <h4 className="font-heading text-lg font-bold text-ink uppercase mt-1">PWA POS Interface</h4>
-                  <p className="font-body text-xs text-ink-2 mt-2 leading-relaxed">
-                    Next.js + Tailwind UI running standalone on cashier tablets with offline cart persistence.
+          <AnimatePresence mode="wait">
+            {activeTab === "flow" && (
+              <motion.div
+                key="flow"
+                role="tabpanel"
+                id="panel-flow"
+                aria-labelledby="tab-flow"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: DH_EASE }}
+                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+              >
+                {PIPELINE_STEPS.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div
+                      key={item.step}
+                      className="rounded-2xl border-2 border-light-ink bg-light-2 p-5 flex flex-col gap-3 shadow-poster-sm"
+                    >
+                      <div className="flex items-center justify-between">
+                        <span className="rounded bg-accent-strong px-2 py-0.5 font-mono text-xs font-bold text-white tabular-nums">
+                          {item.step}
+                        </span>
+                        <Icon className="h-4 w-4 text-accent-strong" aria-hidden="true" />
+                      </div>
+                      <div>
+                        <div className="font-mono text-[10px] uppercase tracking-wider text-light-muted">
+                          {item.subtitle}
+                        </div>
+                        <h4 className="font-heading text-xl font-bold uppercase text-light-ink mt-0.5">
+                          {item.title}
+                        </h4>
+                      </div>
+                      <p className="font-body text-xs sm:text-sm text-light-ink-2 leading-relaxed">
+                        {item.detail}
+                      </p>
+                    </div>
+                  );
+                })}
+              </motion.div>
+            )}
+
+            {activeTab === "schema" && (
+              <motion.div
+                key="schema"
+                role="tabpanel"
+                id="panel-schema"
+                aria-labelledby="tab-schema"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: DH_EASE }}
+                className="rounded-2xl border-2 border-light-ink bg-paper text-ink-2 p-5 sm:p-6 overflow-x-auto shadow-poster-cobalt"
+              >
+                <div className="font-mono text-xs font-bold text-accent mb-3">
+                  {flagship.codeSnippet?.label}
+                </div>
+                <pre className="font-mono text-xs leading-relaxed whitespace-pre">
+                  {flagship.codeSnippet?.code}
+                </pre>
+              </motion.div>
+            )}
+
+            {activeTab === "stack" && (
+              <motion.div
+                key="stack"
+                role="tabpanel"
+                id="panel-stack"
+                aria-labelledby="tab-stack"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.24, ease: DH_EASE }}
+                className="grid grid-cols-1 md:grid-cols-3 gap-4"
+              >
+                <div className="rounded-2xl border-2 border-light-ink bg-paper text-ink p-5 shadow-poster-sm">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-accent font-bold">
+                    Backend Runtime
+                  </span>
+                  <h4 className="font-heading text-2xl font-bold uppercase mt-1">Hono on Node.js</h4>
+                  <p className="text-sm text-ink-2 mt-2 leading-relaxed">
+                    Migrated from Elysia/Bun for predictable CPU compatibility on self-hosted home
+                    server hardware while retaining clean TypeScript routing.
                   </p>
                 </div>
-
-                <div className="flex flex-col p-4 rounded-lg bg-paper-2 border border-rule/70 relative group hover:border-accent transition-colors">
-                  <span className="font-mono text-xs text-accent font-bold">02. REST Gateway</span>
-                  <h4 className="font-heading text-lg font-bold text-ink uppercase mt-1">Hono / Node.js Server</h4>
-                  <p className="font-body text-xs text-ink-2 mt-2 leading-relaxed">
-                    Standards-based web fetch API routing, role-based JWT auth guards, and CPU-agnostic home server stability.
+                <div className="rounded-2xl border-2 border-light-ink bg-light-2 text-light-ink p-5 shadow-poster-sm">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-accent-strong font-bold">
+                    Database &amp; ORM
+                  </span>
+                  <h4 className="font-heading text-2xl font-bold uppercase mt-1">PostgreSQL 16</h4>
+                  <p className="text-sm text-light-ink-2 mt-2 leading-relaxed">
+                    Type-safe Drizzle ORM modeling with snapshot line-items, explicit foreign keys,
+                    and atomic checkout commits.
                   </p>
                 </div>
-
-                <div className="flex flex-col p-4 rounded-lg bg-paper-2 border border-rule/70 relative group hover:border-accent transition-colors">
-                  <span className="font-mono text-xs text-accent font-bold">03. Persistence</span>
-                  <h4 className="font-heading text-lg font-bold text-ink uppercase mt-1">Drizzle + Postgres</h4>
-                  <p className="font-body text-xs text-ink-2 mt-2 leading-relaxed">
-                    Relational PostgreSQL schema enforcing atomic ACID order commits and snapshot archiving.
+                <div className="rounded-2xl border-2 border-light-ink bg-accent-strong text-white p-5 shadow-poster-sm">
+                  <span className="font-mono text-[10px] uppercase tracking-wider font-bold opacity-85">
+                    Client &amp; Hardware
+                  </span>
+                  <h4 className="font-heading text-2xl font-bold uppercase mt-1">PWA + Print API</h4>
+                  <p className="text-sm mt-2 leading-relaxed opacity-95">
+                    Standalone tablet installation with offline-friendly state and direct browser
+                    thermal slip formatting without proprietary drivers.
                   </p>
                 </div>
-
-                <div className="flex flex-col p-4 rounded-lg bg-paper-2 border border-rule/70 relative group hover:border-accent transition-colors">
-                  <span className="font-mono text-xs text-accent font-bold">04. Hardware Dispatch</span>
-                  <h4 className="font-heading text-lg font-bold text-ink uppercase mt-1">Thermal Receipt</h4>
-                  <p className="font-body text-xs text-ink-2 mt-2 leading-relaxed">
-                    Automated kitchen preparation slips and receipt printing without driver installation.
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Tab Content 2: Snapshot Schema */}
-          {activeTab === "schema" && (
-            <div className="bg-paper-3 border border-rule/70 rounded-xl p-6 shadow-md font-mono text-xs text-ink-2 overflow-x-auto">
-              <div className="text-accent font-bold mb-3">// Order Snapshot Pattern Implementation (Drizzle ORM)</div>
-              <pre className="text-xs leading-relaxed text-ink/90">
-{`// Orders Table: Immutable financial reference
-export const orders = pgTable("orders", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  orderNumber: varchar("order_number", { length: 32 }).notNull().unique(),
-  status: orderStatusEnum("status").default("pending").notNull(),
-  subtotal: integer("subtotal").notNull(), // Exact amount in IDR cents
-  taxAmount: integer("tax_amount").notNull(),
-  totalAmount: integer("total_amount").notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
-
-// Order Items Table: Preserves name & price snapshot at transaction time
-export const orderItems = pgTable("order_items", {
-  id: uuid("id").defaultRandom().primaryKey(),
-  orderId: uuid("order_id").references(() => orders.id).notNull(),
-  menuItemId: uuid("menu_item_id").references(() => menuItems.id),
-  // Snapshots protect against future master data price mutations:
-  itemNameSnapshot: varchar("item_name_snapshot", { length: 128 }).notNull(),
-  unitPriceSnapshot: integer("unit_price_snapshot").notNull(),
-  quantity: integer("quantity").notNull(),
-  subtotal: integer("subtotal").notNull(),
-});`}
-              </pre>
-            </div>
-          )}
-
-          {/* Tab Content 3: Tech Matrix */}
-          {activeTab === "stack" && (
-            <div className="bg-paper-3 border border-rule/70 rounded-xl p-6 shadow-md grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono text-xs">
-              <div className="flex flex-col gap-2 p-3 bg-paper-2 rounded-lg border border-rule/60">
-                <span className="text-accent font-bold uppercase tracking-wider">Backend Framework</span>
-                <span className="text-ink font-semibold">Hono (migrated from Elysia)</span>
-                <p className="text-muted font-sans text-xs">Ultra-lightweight web standards framework chosen for universal runtime portability across home server CPUs.</p>
-              </div>
-              <div className="flex flex-col gap-2 p-3 bg-paper-2 rounded-lg border border-rule/60">
-                <span className="text-accent font-bold uppercase tracking-wider">Database & ORM</span>
-                <span className="text-ink font-semibold">PostgreSQL 16 + Drizzle</span>
-                <p className="text-muted font-sans text-xs">Type-safe SQL queries with zero overhead, automatic migrations, and native connection pooling.</p>
-              </div>
-              <div className="flex flex-col gap-2 p-3 bg-paper-2 rounded-lg border border-rule/60">
-                <span className="text-accent font-bold uppercase tracking-wider">Frontend / Client</span>
-                <span className="text-ink font-semibold">Next.js + PWA</span>
-                <p className="text-muted font-sans text-xs">App router with optimized client-side state caching and instant touch-screen responsiveness.</p>
-              </div>
-            </div>
-          )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </MotionReveal>
 
-        {/* Architectural Pillars / Highlights */}
-        <MotionStaggerContainer staggerDelay={0.15} className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {architecturalFeatures.map((item, idx) => (
-            <MotionStaggerItem
-              key={idx}
-              className="flex flex-col justify-between p-6 rounded-xl bg-paper-3 border border-rule/70 hover:border-accent/60 transition-all duration-300 shadow-md gap-4"
+        {/* Challenge -> Solution -> Impact pillars */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {flagshipPillars.map((pillar, idx) => (
+            <MotionReveal
+              key={pillar.title}
+              variant="fade-up"
+              delay={idx * 0.06}
+              className="rounded-2xl border-2 border-light-ink bg-light-2 p-6 flex flex-col justify-between gap-4 shadow-poster-sm"
             >
-              <div className="flex flex-col gap-2.5">
-                <span className="font-mono text-[11px] font-bold text-accent uppercase tracking-wider bg-paper-2 border border-rule/60 px-2.5 py-1 rounded w-fit">
-                  {item.badge}
+              <div className="flex flex-col gap-3">
+                <span className="w-fit rounded bg-paper px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-accent">
+                  {pillar.badge}
                 </span>
-                <h4 className="font-heading text-xl font-bold text-ink uppercase tracking-wide leading-snug">
-                  {item.title}
+                <h4 className="font-heading text-2xl font-bold uppercase tracking-wide text-light-ink leading-tight">
+                  {pillar.title}
                 </h4>
-                <div className="flex flex-col gap-2 text-xs font-body leading-relaxed mt-1">
-                  <p className="text-muted">
-                    <strong className="text-ink font-semibold">Challenge:</strong> {item.problem}
-                  </p>
-                  <p className="text-ink-2">
-                    <strong className="text-accent font-semibold">Engineering Solution:</strong> {item.solution}
-                  </p>
-                </div>
+                <p className="text-xs sm:text-sm text-light-muted leading-relaxed">
+                  <strong className="text-light-ink font-semibold">Challenge:</strong>{" "}
+                  {pillar.problem}
+                </p>
+                <p className="text-xs sm:text-sm text-light-ink-2 leading-relaxed">
+                  <strong className="text-accent-strong font-semibold">Solution:</strong>{" "}
+                  {pillar.solution}
+                </p>
               </div>
-
-              <div className="pt-3 border-t border-rule/50 flex flex-col gap-1">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-muted font-bold">Business / Tech Impact:</span>
-                <span className="font-mono text-xs font-semibold text-accent">{item.impact}</span>
+              <div className="pt-3 border-t border-light-rule flex items-start gap-2">
+                <CheckCircle2
+                  className="h-4 w-4 text-accent-strong mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span className="font-mono text-xs font-medium text-light-ink leading-relaxed">
+                  {pillar.impact}
+                </span>
               </div>
-            </MotionStaggerItem>
+            </MotionReveal>
           ))}
-        </MotionStaggerContainer>
+        </div>
       </div>
-    </DiagonalSection>
+    </DossierSection>
   );
 }

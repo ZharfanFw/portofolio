@@ -1,110 +1,233 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
+import { ArrowRight, ExternalLink, RotateCw } from "lucide-react";
+import type { SystemEntry } from "@/data/projects";
+import { SystemPreview } from "@/components/shared/system-preview";
+import { cn } from "@/lib/utils";
 
-type TarotCardProps = {
-  numeral: string;
-  arcanaName: string;
-  projectName: string;
-  projectDesc: string;
-  tech: string;
-  period: string;
-  projectLink?: string;
-};
+interface TarotCardProps {
+  system: SystemEntry;
+  allowFlip?: boolean;
+  index?: number;
+  className?: string;
+}
 
 export function TarotCard({
-  numeral,
-  arcanaName,
-  projectName,
-  projectDesc,
-  tech,
-  period,
-  projectLink = "#",
+  system,
+  allowFlip = true,
+  index,
+  className,
 }: TarotCardProps) {
   const [flipped, setFlipped] = useState(false);
+
+  const toggleFlip = () => {
+    if (!allowFlip) return;
+    setFlipped((prev) => !prev);
+  };
+
+  const orderTag = typeof index === "number" ? String(index + 1).padStart(2, "0") : null;
 
   return (
     <motion.div
       whileHover={{ y: -6 }}
-      transition={{ type: "spring", stiffness: 300, damping: 20 }}
-      className="aspect-[2/3.2] cursor-pointer [perspective:1000px] group select-none"
-      onClick={() => setFlipped((f) => !f)}
+      transition={{ type: "spring", stiffness: 320, damping: 24 }}
+      className={cn("h-full [perspective:1400px] group", className)}
     >
       <div
-        className="relative h-full w-full transition-transform duration-500 [transform-style:preserve-3d]"
-        style={{ transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)" }}
+        className="relative h-full min-h-[520px] w-full transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none"
+        style={{
+          transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
+          transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+        }}
       >
-        {/* Card Front Face: The Mystery Arcana */}
-        <div className="absolute inset-0 flex flex-col items-center justify-between p-6 rounded-xl border border-rule/70 bg-paper-3 [backface-visibility:hidden] transition-colors duration-300 group-hover:border-accent/60 shadow-md">
-          {/* Decorative Corner Ornaments */}
-          <div className="absolute top-2 left-2 w-3.5 h-3.5 border-t border-l border-muted/50 group-hover:border-accent/80 transition-colors" />
-          <div className="absolute top-2 right-2 w-3.5 h-3.5 border-t border-r border-muted/50 group-hover:border-accent/80 transition-colors" />
-          <div className="absolute bottom-2 left-2 w-3.5 h-3.5 border-b border-l border-muted/50 group-hover:border-accent/80 transition-colors" />
-          <div className="absolute bottom-2 right-2 w-3.5 h-3.5 border-b border-r border-muted/50 group-hover:border-accent/80 transition-colors" />
+        {/* Front Face: Bold editorial Arcana poster card */}
+        <article
+          aria-hidden={flipped}
+          className={cn(
+            "absolute inset-0 flex flex-col gap-3.5 rounded-[1.5rem] border-2 border-rule bg-paper-2 p-5 [backface-visibility:hidden] transition-all group-hover:border-accent shadow-poster-dark",
+            flipped && "pointer-events-none"
+          )}
+        >
+          <button
+            type="button"
+            onClick={toggleFlip}
+            tabIndex={flipped ? -1 : 0}
+            aria-expanded={flipped}
+            aria-label={`Flip ${system.name} to view engineering highlights`}
+            className="flex flex-col gap-3.5 text-left flex-1 rounded-xl focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-4 cursor-pointer"
+          >
+            {/* Header row */}
+            <div className="w-full flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-wider">
+              <span className="inline-flex items-center gap-2 font-bold">
+                <span className="rounded bg-accent px-2 py-0.5 text-accent-ink tabular-nums">
+                  {system.numeral}
+                </span>
+                <span className="text-accent">{system.arcanaName}</span>
+              </span>
+              <span className="text-muted tabular-nums">
+                {orderTag ? `${orderTag} · ` : ""}
+                {system.category}
+              </span>
+            </div>
 
-          {/* Tiny Arcana Number Top */}
-          <span className="font-mono text-xs tracking-widest text-muted uppercase font-medium">{numeral}</span>
+            {/* Expressive schematic / screenshot slot */}
+            <SystemPreview
+              title={system.name}
+              slug={system.slug}
+              numeral={system.numeral}
+              previewKind={system.previewKind}
+              tech={system.tech}
+              image={system.image}
+              className="border-rule/90"
+            />
 
-          {/* Center Numeral Symbol */}
-          <div className="flex flex-col items-center gap-1 my-auto">
-            <span className="font-heading text-5xl sm:text-6xl font-bold text-ink tracking-widest transition-transform duration-300 group-hover:scale-105 p3-glow">
-              {numeral}
-            </span>
+            {/* Title & summary */}
+            <div className="w-full flex flex-col gap-2 flex-1">
+              <div className="flex items-baseline justify-between gap-2">
+                <h3 className="font-heading text-2xl sm:text-[1.75rem] font-bold uppercase tracking-wide text-ink leading-none">
+                  {system.name}
+                </h3>
+                <span className="font-mono text-[10px] text-muted shrink-0 tabular-nums">
+                  {system.period.split(/[–—]/)[0]?.trim()}
+                </span>
+              </div>
+
+              <p className="font-body text-xs sm:text-sm text-ink-2 leading-relaxed line-clamp-2">
+                {system.summary}
+              </p>
+
+              <div className="flex flex-wrap gap-1.5 pt-1 mt-auto">
+                {system.tech.slice(0, 4).map((item) => (
+                  <span
+                    key={item}
+                    className="rounded-md border border-rule bg-paper-3 px-2.5 py-0.5 font-mono text-[10px] font-medium text-ink-2"
+                  >
+                    {item}
+                  </span>
+                ))}
+                {system.tech.length > 4 && (
+                  <span className="rounded-md border border-rule/60 bg-paper px-2 py-0.5 font-mono text-[10px] text-muted tabular-nums">
+                    +{system.tech.length - 4}
+                  </span>
+                )}
+              </div>
+            </div>
+          </button>
+
+          {/* Bottom sibling actions */}
+          <div className="flex items-center justify-between gap-2 border-t border-rule/80 pt-3">
+            <button
+              type="button"
+              onClick={toggleFlip}
+              tabIndex={flipped ? -1 : 0}
+              aria-expanded={flipped}
+              className="min-h-9 inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted hover:text-accent transition-colors cursor-pointer"
+            >
+              <RotateCw className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
+              <span>Flip details</span>
+            </button>
+
+            <Link
+              href={`/projects/${system.slug}`}
+              tabIndex={flipped ? -1 : 0}
+              className="min-h-9 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 font-mono text-[11px] font-bold uppercase tracking-wider text-accent-ink hover:brightness-110 transition-all"
+            >
+              <span>Explore</span>
+              <ArrowRight className="h-3 w-3" aria-hidden="true" />
+            </Link>
           </div>
+        </article>
 
-          {/* Arcana Name Bottom */}
-          <span className="font-heading text-xs uppercase tracking-widest text-accent font-semibold">
-            {arcanaName}
-          </span>
-        </div>
-
-        {/* Card Back Face: Project Details */}
-        <div
-          className="absolute inset-0 flex flex-col items-center justify-between p-5 sm:p-6 rounded-xl border border-accent bg-paper-3 text-center [backface-visibility:hidden] shadow-lg p3-glow-border"
+        {/* Back Face: Deep engineering details */}
+        <article
+          aria-hidden={!flipped}
+          className={cn(
+            "absolute inset-0 flex flex-col gap-3.5 rounded-[1.5rem] border-2 border-accent bg-light text-light-ink p-5 [backface-visibility:hidden] shadow-poster-cyan",
+            !flipped && "pointer-events-none"
+          )}
           style={{ transform: "rotateY(180deg)" }}
         >
-          {/* Decorative back framing */}
-          <div className="absolute top-2 left-2 w-3 h-3 border-t border-l border-accent/40" />
-          <div className="absolute top-2 right-2 w-3 h-3 border-t border-r border-accent/40" />
-          <div className="absolute bottom-2 left-2 w-3 h-3 border-b border-l border-accent/40" />
-          <div className="absolute bottom-2 right-2 w-3 h-3 border-b border-r border-accent/40" />
-
-          {/* Title header */}
-          <div className="flex flex-col gap-1 w-full border-b border-rule/60 pb-2">
-            <span className="font-heading text-xs tracking-widest text-accent uppercase font-bold">
-              Arcana {numeral}
-            </span>
-            <span className="font-mono text-[11px] text-muted font-medium tracking-wide">
-              {period}
-            </span>
-          </div>
-
-          <div className="flex flex-col gap-2.5 my-auto w-full">
-            <h3 className="font-heading text-lg font-bold text-ink uppercase tracking-wide leading-snug">
-              {projectName}
-            </h3>
-            <p className="font-body text-xs sm:text-[13px] text-ink-2 leading-relaxed px-1 font-normal">
-              {projectDesc}
-            </p>
-            <div className="text-xs font-mono font-medium text-accent mt-1 bg-paper-2 border border-rule/70 rounded-md py-1.5 px-2.5 select-none truncate">
-              {tech}
+          <div className="flex items-center justify-between border-b-2 border-light-ink/15 pb-3">
+            <div className="min-w-0 pr-2">
+              <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-accent-strong">
+                Arcana {system.numeral} · {system.arcanaName}
+              </span>
+              <h3 className="font-heading text-2xl font-bold uppercase tracking-wide text-light-ink mt-0.5 truncate">
+                {system.name}
+              </h3>
             </div>
+            <button
+              type="button"
+              onClick={toggleFlip}
+              tabIndex={flipped ? 0 : -1}
+              aria-label={`Flip ${system.name} back to summary`}
+              className="min-h-10 min-w-10 shrink-0 inline-flex items-center justify-center rounded-full border-2 border-light-ink bg-light-2 text-light-ink hover:bg-paper hover:text-accent transition-colors cursor-pointer"
+            >
+              <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
           </div>
 
-          {/* Action Link */}
-          {projectLink && (
-            <a
-              href={projectLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full text-xs font-heading font-bold text-accent hover:text-ink-2 hover:bg-accent/10 uppercase tracking-wider border border-accent/50 hover:border-accent py-2 rounded-md transition-all duration-200"
-              onClick={(e) => e.stopPropagation()} // Prevent reflipping card when clicking the link
+          <div className="flex flex-col gap-0.5 font-mono text-[11px] text-light-muted">
+            <span className="text-light-ink font-bold">{system.role}</span>
+            <span className="tabular-nums">
+              {system.period} · {system.status}
+            </span>
+          </div>
+
+          <ul className="flex flex-col gap-2.5 text-xs sm:text-[13px] text-light-ink-2 leading-snug flex-1">
+            {system.highlights.slice(0, 3).map((highlight) => (
+              <li key={highlight} className="flex items-start gap-2.5">
+                <span
+                  className="mt-1.5 h-2 w-2 rounded-xs bg-accent-strong shrink-0 -skew-x-12"
+                  aria-hidden="true"
+                />
+                <span>{highlight}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="flex flex-wrap gap-1.5">
+            {system.tech.slice(0, 5).map((item) => (
+              <span
+                key={item}
+                className="rounded-md border border-light-ink/25 bg-light-2 px-2 py-0.5 font-mono text-[10px] font-semibold text-light-ink"
+              >
+                {item}
+              </span>
+            ))}
+            {system.tech.length > 5 && (
+              <span className="rounded-md border border-light-rule bg-light-3 px-2 py-0.5 font-mono text-[10px] text-light-muted tabular-nums">
+                +{system.tech.length - 5}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-2 pt-3 border-t-2 border-light-ink/15">
+            <Link
+              href={`/projects/${system.slug}`}
+              tabIndex={flipped ? 0 : -1}
+              className="flex-1 min-h-10 inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-light-ink bg-paper px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-ink hover:bg-accent-strong hover:border-accent-strong hover:text-white transition-colors"
             >
-              View Repository →
-            </a>
-          )}
-        </div>
+              <span>Full Case Study</span>
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </Link>
+            {system.repoUrl && (
+              <a
+                href={system.repoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                tabIndex={flipped ? 0 : -1}
+                className="min-h-10 inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-light-ink bg-light-2 px-3.5 font-mono text-[11px] font-bold uppercase tracking-wider text-light-ink hover:bg-accent hover:text-accent-ink transition-colors"
+              >
+                <span>GitHub</span>
+                <ExternalLink className="h-3 w-3" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </article>
       </div>
     </motion.div>
   );

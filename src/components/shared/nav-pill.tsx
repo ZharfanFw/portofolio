@@ -1,148 +1,222 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { CvAction } from "@/components/shared/cv-action";
+import { DH_EASE } from "@/components/shared/motion-reveal";
 
 interface NavItem {
   label: string;
   href: string;
+  isRoute?: boolean;
 }
 
-const navItems: NavItem[] = [
-  { label: "Home", href: "#home" },
-  { label: "About", href: "#about" },
-  { label: "Education", href: "#education" },
-  { label: "Experience", href: "#experience" },
-  { label: "Case Study", href: "#case-study" },
-  { label: "Projects", href: "#projects" },
-  { label: "Skills", href: "#skills" },
+const HOME_NAV_ITEMS: NavItem[] = [
+  { label: "Profile", href: "#about" },
+  { label: "POS Case Study", href: "#case-study" },
+  { label: "Systems", href: "#projects" },
+  { label: "Stack", href: "#skills" },
   { label: "Contact", href: "#contact" },
 ];
 
-export function NavPill() {
-  const [activeSection, setActiveSection] = useState("#home");
+const SUBPAGE_NAV_ITEMS: NavItem[] = [
+  { label: "Home", href: "/", isRoute: true },
+  { label: "All Systems", href: "/projects", isRoute: true },
+  { label: "Contact", href: "/#contact", isRoute: true },
+];
+
+export function NavPill({
+  mode = "home",
+  activeRoute,
+}: {
+  mode?: "home" | "subpage";
+  activeRoute?: string;
+}) {
+  const items = mode === "home" ? HOME_NAV_ITEMS : SUBPAGE_NAV_ITEMS;
+  const [activeId, setActiveId] = useState("#home");
   const [isOpen, setIsOpen] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => {
-      // Offset calculation that accounts for viewport center/reading line
-      const scrollPosition = window.scrollY + window.innerHeight * 0.35;
+  const currentActiveId = mode === "home" ? activeId : (activeRoute ?? "/projects");
 
-      // Find the current active section by checking distance from scrollPosition
-      for (let i = navItems.length - 1; i >= 0; i--) {
-        const item = navItems[i];
+  useEffect(() => {
+    if (mode !== "home") return;
+
+    const updateActive = () => {
+      const marker = window.scrollY + window.innerHeight * 0.36;
+      if (window.scrollY < 160) {
+        setActiveId("#home");
+        return;
+      }
+
+      for (let i = HOME_NAV_ITEMS.length - 1; i >= 0; i -= 1) {
+        const item = HOME_NAV_ITEMS[i];
         const el = document.querySelector(item.href);
         if (el) {
-          const rect = el.getBoundingClientRect();
-          const top = rect.top + window.scrollY;
-
-          if (scrollPosition >= top - 80) {
-            setActiveSection(item.href);
-            break;
+          const top = el.getBoundingClientRect().top + window.scrollY;
+          if (marker >= top) {
+            setActiveId(item.href);
+            return;
           }
         }
       }
+      setActiveId("#home");
     };
 
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    updateActive();
+    window.addEventListener("scroll", updateActive, { passive: true });
+    return () => window.removeEventListener("scroll", updateActive);
+  }, [mode]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setIsOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
+
+  const currentLabel =
+    items.find((item) => item.href === currentActiveId)?.label ??
+    (mode === "home" ? "Menu" : "Navigate");
 
   return (
-    <nav className="fixed top-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center w-full px-4 max-w-fit">
-      {/* Desktop Menu (>= 768px) */}
-      <div className="hidden lg:flex items-center gap-1 p-1.5 bg-paper-2/80 backdrop-blur-md border border-rule/70 rounded-full shadow-xl transition-all duration-300">
-        {navItems.map((item) => {
-          const isActive = activeSection === item.href;
-          return (
-            <a
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "px-3.5 py-1.5 text-[11px] uppercase tracking-wider rounded-full transition-all duration-200 font-medium whitespace-nowrap",
-                isActive
-                  ? "bg-accent text-accent-ink font-semibold p3-glow-border"
-                  : "text-ink-2 hover:text-ink hover:bg-paper-3/60"
-              )}
-            >
-              {item.label}
-            </a>
-          );
-        })}
-      </div>
+    <header className="fixed top-4 left-0 right-0 z-[80] flex justify-center px-4 pointer-events-none">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.button
+            key="mobile-nav-backdrop"
+            type="button"
+            aria-label="Close navigation menu"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsOpen(false)}
+            className="pointer-events-auto fixed inset-0 z-40 bg-black/65 backdrop-blur-xs md:hidden"
+          />
+        )}
+      </AnimatePresence>
 
-      {/* Medium screens (md to lg) compact version */}
-      <div className="hidden md:flex lg:hidden items-center gap-1 p-1 bg-paper-2/80 backdrop-blur-md border border-rule/70 rounded-full shadow-xl">
-        {navItems.map((item) => {
-          const isActive = activeSection === item.href;
-          return (
-            <a
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "px-2.5 py-1 text-[10px] uppercase tracking-wider rounded-full transition-all duration-200 font-medium whitespace-nowrap",
-                isActive
-                  ? "bg-accent text-accent-ink font-semibold"
-                  : "text-ink-2 hover:text-ink hover:bg-paper-3/60"
-              )}
-            >
-              {item.label}
-            </a>
-          );
-        })}
-      </div>
+      <nav
+        aria-label="Primary navigation"
+        className="pointer-events-auto relative z-50 flex items-center gap-2 rounded-full border-2 border-light-ink/90 bg-paper/92 backdrop-blur-md px-2.5 py-1.5 shadow-poster-sm max-w-full"
+      >
+        <div className="hidden md:flex items-center gap-0.5">
+          {items.map((item) => {
+            const isActive = currentActiveId === item.href;
+            const cls = cn(
+              "relative px-3.5 py-1.5 rounded-full font-mono text-[11px] uppercase tracking-wider transition-colors whitespace-nowrap",
+              isActive ? "text-accent-ink font-bold" : "text-ink-2 hover:text-ink"
+            );
 
-      {/* Mobile Menu (< 768px) */}
-      <div className="md:hidden flex flex-col items-center relative">
-        {/* Trigger Button */}
+            const content = (
+              <>
+                {isActive && (
+                  <motion.span
+                    layoutId={mode === "home" ? "nav-active-pill-v2" : "sub-nav-active-pill-v2"}
+                    transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    className="absolute inset-0 rounded-full bg-accent -z-10"
+                  />
+                )}
+                <span>{item.label}</span>
+              </>
+            );
+
+            if (item.isRoute) {
+              return (
+                <Link key={item.href} href={item.href} className={cls}>
+                  {content}
+                </Link>
+              );
+            }
+
+            return (
+              <a key={item.href} href={item.href} className={cls}>
+                {content}
+              </a>
+            );
+          })}
+        </div>
+
+        <div className="hidden md:flex pl-1 border-l border-rule">
+          <CvAction
+            compact
+            onSubpage={mode === "subpage"}
+            className="px-3.5 py-1.5 bg-paper-3 border border-accent/40 text-accent hover:bg-accent hover:text-accent-ink"
+          />
+        </div>
+
         <button
+          type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex items-center gap-2 px-5 py-2.5 bg-paper-2/90 backdrop-blur-md border border-rule/70 rounded-full shadow-xl text-xs uppercase tracking-widest text-ink font-medium hover:border-accent/40 active:scale-95 transition-all z-50"
+          aria-expanded={isOpen}
+          aria-controls="mobile-nav-menu"
+          className="md:hidden inline-flex items-center gap-2 min-h-10 px-4 rounded-full bg-paper-3 border border-rule text-xs font-mono font-bold uppercase tracking-wider text-ink hover:border-accent transition-colors"
         >
-          <span className="text-accent">●</span>
-          <span>{navItems.find((n) => n.href === activeSection)?.label || "Menu"}</span>
-          <svg
-            className={cn("w-3.5 h-3.5 ml-1 transition-transform duration-300", isOpen && "rotate-180")}
-            fill="none"
-            stroke="currentColor"
-            viewBox="0 0 24 24"
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 9l-7 7-7-7" />
-          </svg>
+          <span className="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+          <span>{currentLabel}</span>
+          <ChevronDown
+            className={cn("h-3.5 w-3.5 transition-transform duration-200", isOpen && "rotate-180")}
+            aria-hidden="true"
+          />
         </button>
 
-        {isOpen && (
-          <>
-            {/* Backdrop click-outside interceptor */}
-            <div 
-              className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm cursor-default"
-              onClick={() => setIsOpen(false)}
-            />
-            {/* Dropdown Box */}
-            <div className="absolute top-14 left-1/2 -translate-x-1/2 w-52 p-2 bg-paper-2/95 backdrop-blur-lg border border-rule/80 rounded-2xl shadow-2xl flex flex-col gap-1.5 animate-in fade-in slide-in-from-top-4 duration-200 z-50">
-              {navItems.map((item) => {
-                const isActive = activeSection === item.href;
+        <AnimatePresence>
+          {isOpen && (
+            <motion.div
+              id="mobile-nav-menu"
+              initial={{ opacity: 0, y: -10, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.96 }}
+              transition={{ duration: 0.2, ease: DH_EASE }}
+              className="md:hidden absolute top-14 right-0 w-60 rounded-2xl border-2 border-accent/60 bg-paper-2 p-2 shadow-poster-dark z-50 flex flex-col gap-1"
+            >
+              {items.map((item) => {
+                const isActive = currentActiveId === item.href;
+                const cls = cn(
+                  "min-h-11 px-4 rounded-xl flex items-center justify-between font-mono text-xs uppercase tracking-wider transition-colors",
+                  isActive
+                    ? "bg-accent text-accent-ink font-bold"
+                    : "text-ink-2 hover:bg-paper-3 hover:text-ink"
+                );
+
+                if (item.isRoute) {
+                  return (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setIsOpen(false)}
+                      className={cls}
+                    >
+                      <span>{item.label}</span>
+                    </Link>
+                  );
+                }
+
                 return (
                   <a
                     key={item.href}
                     href={item.href}
                     onClick={() => setIsOpen(false)}
-                    className={cn(
-                      "w-full px-4 py-2 text-xs uppercase tracking-wider rounded-xl text-center transition-all duration-200",
-                      isActive
-                        ? "bg-accent text-accent-ink font-semibold"
-                        : "text-ink-2 hover:text-ink hover:bg-paper-3/50"
-                    )}
+                    className={cls}
                   >
-                    {item.label}
+                    <span>{item.label}</span>
                   </a>
                 );
               })}
-            </div>
-          </>
-        )}
-      </div>
-    </nav>
+              <div className="pt-1.5 mt-1 border-t border-rule/70">
+                <CvAction
+                  onSubpage={mode === "subpage"}
+                  className="w-full min-h-11 bg-paper-3 border border-accent/40 text-accent hover:bg-accent hover:text-accent-ink"
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </nav>
+    </header>
   );
 }

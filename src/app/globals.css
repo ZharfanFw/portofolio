@@ -1,9 +1,3 @@
-/* Hallmark · macrostructure: Marquee Hero · H3 hero knobs: headline=condensed-bold, clock=animated-svg, text=left-aligned
- * theme: custom · vibe: "Persona 3 Dark Hour" · paper: oklch(10% 0.04 245) · accent: oklch(60% 0.18 245)
- * display: Oswald · body: Inter · axes: dark / display-condensed-bold / cool
- * studied: no · context: user-provided · v1.1.0
- */
-
 @import "../../tokens.css";
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -12,7 +6,6 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  /* Hallmark color variables in Tailwind */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
 
@@ -22,42 +15,32 @@
   --color-ink: var(--color-ink);
   --color-ink-2: var(--color-ink-2);
   --color-muted: var(--color-muted);
-  --color-neutral: var(--color-neutral);
   --color-rule: var(--color-rule);
   --color-rule-2: var(--color-rule-2);
+
+  --color-light: var(--color-light);
+  --color-light-2: var(--color-light-2);
+  --color-light-3: var(--color-light-3);
+  --color-light-ink: var(--color-light-ink);
+  --color-light-ink-2: var(--color-light-ink-2);
+  --color-light-muted: var(--color-light-muted);
+  --color-light-rule: var(--color-light-rule);
+
   --color-accent: var(--color-accent);
+  --color-accent-strong: var(--color-accent-strong);
   --color-accent-ink: var(--color-accent-ink);
+  --color-accent-soft: var(--color-accent-soft);
   --color-focus: var(--color-focus);
+  --color-status-ok: var(--color-status-ok);
+  --color-status-ok-dark: var(--color-status-ok-dark);
+  --color-status-warn: var(--color-status-warn);
+  --color-status-err: var(--color-status-err);
 
-  /* Legacy Navy colors for backward compatibility */
-  --color-navy-950: #0a1428;
-  --color-navy-900: #0d1b33;
-  --color-navy-800: #142645;
-  --color-accent-400: #2f7fe0;
-  --color-accent-500: #1e5fb8;
-  --color-accent-600: #185fa5;
-  --color-silver-400: #8fa8c9;
-
-  /* Typography */
   --font-heading: var(--font-display);
   --font-body: var(--font-body);
   --font-sans: var(--font-body);
   --font-mono: var(--font-code);
 
-  /* Shadcn standard theme variables */
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -75,107 +58,152 @@
 }
 
 :root {
-  /* Shadcn variables mapped to our custom design tokens */
   --background: var(--color-paper);
   --foreground: var(--color-ink);
-  
   --card: var(--color-paper-3);
   --card-foreground: var(--color-ink);
-  
   --popover: var(--color-paper-2);
   --popover-foreground: var(--color-ink);
-  
   --primary: var(--color-accent);
   --primary-foreground: var(--color-accent-ink);
-  
   --secondary: var(--color-paper-2);
   --secondary-foreground: var(--color-ink);
-  
   --muted: var(--color-paper-2);
   --muted-foreground: var(--color-muted);
-  
   --accent: var(--color-paper-2);
   --accent-foreground: var(--color-ink);
-  
-  --destructive: oklch(0.577 0.245 27.325);
-  
+  --destructive: oklch(0.62 0.21 25);
   --border: var(--color-rule);
   --input: var(--color-rule-2);
   --ring: var(--color-focus);
-  
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  
-  --radius: 0.5rem;
-  
-  --sidebar: var(--color-paper-2);
-  --sidebar-foreground: var(--color-ink);
-  --sidebar-primary: var(--color-accent);
-  --sidebar-primary-foreground: var(--color-accent-ink);
-  --sidebar-accent: var(--color-paper-3);
-  --sidebar-accent-foreground: var(--color-ink);
-  --sidebar-border: var(--color-rule);
-  --sidebar-ring: var(--color-focus);
-}
-
-/* Force dark mode canvas values across the board */
-.dark {
-  --background: var(--color-paper);
-  --foreground: var(--color-ink);
+  --radius: 0.75rem;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
   }
+
+  html {
+    @apply h-full;
+    font-family: var(--font-body), system-ui, sans-serif;
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+  }
+
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
   body {
-    @apply bg-background text-foreground relative overflow-x-hidden;
+    @apply bg-paper text-ink relative overflow-x-clip antialiased;
     font-family: var(--font-body), system-ui, sans-serif;
     line-height: 1.6;
     letter-spacing: -0.011em;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
   }
-  /* Atmospheric radial blooms background treatment */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -10;
-    background: 
-      radial-gradient(circle at 15% 20%, oklch(22% 0.12 245 / 0.18) 0%, transparent 45%),
-      radial-gradient(circle at 85% 75%, oklch(20% 0.10 245 / 0.14) 0%, transparent 50%);
-    pointer-events: none;
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-heading), system-ui, sans-serif;
+    letter-spacing: 0.005em;
   }
-  html {
-    @apply scroll-smooth h-full;
-    font-family: var(--font-body), system-ui, sans-serif;
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono), ui-monospace, monospace;
   }
-  h1, h2, h3, h4, h5, h6 {
-    font-family: var(--font-heading), sans-serif;
-    letter-spacing: 0.02em;
-  }
-  code, pre, kbd {
-    font-family: var(--font-mono), monospace;
+
+  :focus-visible {
+    outline: 2.5px solid var(--color-focus);
+    outline-offset: 2px;
   }
 }
 
-/* Custom visual effects and microinteractions */
-.p3-glow {
-  text-shadow: 0 0 12px oklch(64% 0.20 245 / 0.6);
+/* Crisp Editorial Graph-Paper Grids */
+.pattern-grid-light {
+  background-image:
+    linear-gradient(to right, oklch(76% 0.03 248 / 0.34) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(76% 0.03 248 / 0.34) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
-.p3-glow-border {
-  box-shadow: 0 0 16px oklch(64% 0.20 245 / 0.28);
+.pattern-grid-dark {
+  background-image:
+    linear-gradient(to right, oklch(34% 0.045 246 / 0.28) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(34% 0.045 246 / 0.28) 1px, transparent 1px);
+  background-size: 44px 44px;
 }
 
-/* Clock ticking animation */
+.pattern-grid-fine-dark {
+  background-image:
+    linear-gradient(to right, oklch(38% 0.05 244 / 0.2) 1px, transparent 1px),
+    linear-gradient(to bottom, oklch(38% 0.05 244 / 0.2) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Tactile Editorial Poster Shadows */
+.shadow-poster-dark {
+  box-shadow: 6px 6px 0 oklch(4% 0.03 252 / 0.9);
+}
+
+.shadow-poster-cobalt {
+  box-shadow: 6px 6px 0 oklch(46% 0.215 254);
+}
+
+.shadow-poster-cyan {
+  box-shadow: 6px 6px 0 oklch(72% 0.175 234);
+}
+
+.shadow-poster-sm {
+  box-shadow: 3px 3px 0 oklch(13% 0.038 252 / 0.92);
+}
+
+/* Panel lift depth */
+.panel-elevation {
+  box-shadow: 0 -24px 60px -20px oklch(4% 0.04 252 / 0.45);
+}
+
+/* P3 Reload diagonal slash checkerboard ribbon */
+.slash-ribbon {
+  background-image: repeating-linear-gradient(
+    -58deg,
+    var(--color-accent) 0px,
+    var(--color-accent) 22px,
+    var(--color-paper) 22px,
+    var(--color-paper) 44px
+  );
+}
+
+/* Giant hollow outline display typography */
+.text-stroke-dark {
+  color: transparent;
+  -webkit-text-stroke: 1.5px oklch(13% 0.038 252 / 0.22);
+}
+
+.text-stroke-light {
+  color: transparent;
+  -webkit-text-stroke: 1.5px oklch(97% 0.01 245 / 0.18);
+}
+
+/* Clock animation */
 @keyframes tick {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .hand-seconds {
@@ -188,4 +216,37 @@
 
 .hand-hours {
   animation: tick 43200s linear infinite;
+}
+
+/* Chapter marquee animation */
+@keyframes marquee-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-slide 28s linear infinite;
+}
+
+.animate-marquee-fast {
+  animation: marquee-slide 18s linear infinite;
+}
+
+.marquee-wrap:hover .animate-marquee,
+.marquee-wrap:hover .animate-marquee-fast {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-marquee-fast,
+  .hand-seconds,
+  .hand-minutes,
+  .hand-hours {
+    animation: none !important;
+  }
 }

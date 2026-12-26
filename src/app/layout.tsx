@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Oswald, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { MotionProvider } from "@/components/shared/motion-provider";
+import { siteConfig } from "@/data/site-config";
 
 const oswald = Oswald({
   variable: "--font-oswald",
@@ -23,8 +25,8 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "ZharfanFw — Software Engineer & Backend Developer",
-  description: "Portfolio of Zharfan Faza Wibawa (ZharfanFw). Full-stack & backend software engineer specializing in Hono, Elysia, PostgreSQL, and high-performance systems.",
+  title: siteConfig.title,
+  description: siteConfig.description,
 };
 
 export default function RootLayout({
@@ -34,10 +36,9 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="id"
+      lang="en"
       className={cn(
         "h-full",
-        "antialiased",
         inter.variable,
         oswald.variable,
         jetbrainsMono.variable,
@@ -45,9 +46,8 @@ export default function RootLayout({
       )}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground selection:bg-accent selection:text-accent-ink">
-        {children}
+        <MotionProvider>{children}</MotionProvider>
       </body>
     </html>
   );
 }
-

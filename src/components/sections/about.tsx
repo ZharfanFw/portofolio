@@ -1,133 +1,231 @@
 "use client";
 
 import React from "react";
-import { DiagonalSection } from "@/components/shared/diagonal-section";
-import { MotionReveal } from "@/components/shared/motion-reveal";
+import Link from "next/link";
+import { ArrowRight, Briefcase, GraduationCap, MapPin, ShieldCheck } from "lucide-react";
+import { DossierSection } from "@/components/shared/dossier-section";
+import { MotionReveal, ScrollScrubText } from "@/components/shared/motion-reveal";
 import { SectionHeader } from "@/components/shared/section-header";
-
-interface ParameterItem {
-  name: string;
-  level: number;
-  maxLevel: number;
-  rankName: string;
-  description: string;
-}
-
-const statusParameters: ParameterItem[] = [
-  {
-    name: "Academics",
-    level: 6,
-    maxLevel: 6,
-    rankName: "Genius",
-    description: "System Architecture",
-  },
-  {
-    name: "Charm",
-    level: 5,
-    maxLevel: 6,
-    rankName: "Charismatic",
-    description: "API & Database Design",
-  },
-  {
-    name: "Courage",
-    level: 6,
-    maxLevel: 6,
-    rankName: "Badass",
-    description: "Legacy Debugging",
-  },
-];
+import { CvAction } from "@/components/shared/cv-action";
+import {
+  educationData,
+  engineeringParameters,
+  experienceData,
+  siteConfig,
+} from "@/data/site-config";
 
 export function About() {
   return (
-    <DiagonalSection id="about" bgClassName="bg-paper-2" direction="right">
-      <div className="flex flex-col gap-6 py-4 w-full">
-        {/* Slanted P3 Section Header */}
-        <SectionHeader 
-          number="01" 
-          title="PROFILE" 
-          subtitle="ENGINEERING OVERVIEW & RPG PARAMETERS" 
+    <DossierSection
+      id="about"
+      indexLabel="01"
+      tabLabel="Profile"
+      surface="dark"
+      zIndex={10}
+    >
+      <div className="relative">
+        <span
+          aria-hidden="true"
+          className="pointer-events-none hidden md:block absolute -top-6 right-0 font-heading text-[11rem] font-bold leading-none text-stroke-light select-none tabular-nums"
+        >
+          01
+        </span>
+
+        <SectionHeader
+          number="01"
+          title="Meet the"
+          accentWord="Engineer"
+          subtitle="Backend · Data Integrity · Self-Hosted Ops"
+          surface="dark"
         />
 
-        <div className="flex flex-col lg:flex-row gap-12 items-start justify-between w-full">
-          {/* Left Column: Clean Instagram 4:5 Aspect Ratio Profile Photo */}
-          <MotionReveal
-            variant="fade-right"
-            delay={0.1}
-            className="w-52 aspect-[4/5] sm:w-60 shrink-0 relative group mx-auto lg:mx-0"
-          >
-            {/* Decorative Offset Border */}
-            <div className="absolute inset-0 border border-accent/70 rounded-xl transform translate-x-2.5 translate-y-2.5 transition-transform duration-300 group-hover:translate-x-1 group-hover:translate-y-1" />
-            
-            {/* Image Container with 4:5 Aspect Ratio */}
-            <div className="absolute inset-0 bg-paper-3 border border-rule/50 rounded-xl overflow-hidden p3-glow-border shadow-xl">
-              <img 
-                src="/images/profile.png" 
-                alt="Zharfan Profile" 
-                className="w-full h-full object-cover" 
-              />
-            </div>
-          </MotionReveal>
+        {/* Large scroll-scrubbed editorial lead */}
+        <div className="max-w-4xl mb-14">
+          <ScrollScrubText
+            text="I build backend systems, relational schemas, and self-hosted Linux infrastructure that stay predictable under real daily usage — paired with clean interfaces in Next.js."
+            className="font-heading text-2xl sm:text-3xl md:text-4xl font-semibold uppercase tracking-wide leading-[1.18] text-ink"
+          />
+        </div>
 
-          {/* Middle Column: Professional Bio */}
-          <MotionReveal variant="fade-up" delay={0.2} className="flex flex-col gap-5 max-w-xl w-full">
-            <p className="font-body text-base sm:text-lg text-ink-2 leading-relaxed">
-              I am a software engineer focused on building robust, high-performance backend systems and APIs.
-              While I handle web frontend basics using modern frameworks like Next.js, my primary expertise lies in database performance, reliable routing, and service design.
-            </p>
-            <p className="font-body text-base sm:text-lg text-ink-2 leading-relaxed">
-              My engineering philosophy centers around simplicity, architectural clarity, and precise execution.
-              Whether optimizing PostgreSQL queries, writing server controllers, or containerizing microservices with Docker, I approach system design with a rigorous and methodical mindset.
-            </p>
-          </MotionReveal>
+        {/* 2-Column Editorial Resume Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 pt-8 border-t border-dashed border-rule">
+          {/* Left: Experience + Education */}
+          <div className="lg:col-span-7 flex flex-col gap-10">
+            {/* Production Role */}
+            <MotionReveal variant="fade-up" className="flex flex-col gap-4">
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                <Briefcase className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Production Experience</span>
+              </div>
 
-          {/* Right Column: Persona 3 RPG Status Parameters */}
-          <MotionReveal 
-            variant="fade-left" 
-            delay={0.3}
-            className="w-full lg:w-88 bg-paper-3 border border-rule/70 p-6 rounded-xl shadow-lg flex flex-col gap-5 p3-glow-border shrink-0"
-          >
-            <div className="flex items-center justify-between border-b border-rule pb-3">
-              <span className="font-mono text-xs sm:text-sm font-bold uppercase tracking-wider text-accent">
-                Status Parameters
-              </span>
-              <span className="w-2.5 h-2.5 rounded-full bg-accent animate-pulse" />
-            </div>
-
-            <div className="flex flex-col gap-4">
-              {statusParameters.map((param) => (
-                <div key={param.name} className="flex flex-col gap-1.5">
-                  {/* Skill Title & Rank Name with proper spacing and wrap protection */}
-                  <div className="flex items-center justify-between gap-3 text-xs sm:text-sm font-mono">
-                    <span className="font-bold uppercase text-ink tracking-wide whitespace-nowrap">
-                      {param.name}
-                    </span>
-                    <span className="text-accent font-semibold whitespace-nowrap text-right">
-                      {param.rankName}
+              {experienceData.map((item) => (
+                <div
+                  key={item.company}
+                  className="rounded-2xl border-2 border-rule bg-paper-2 p-6 sm:p-7 flex flex-col gap-4 shadow-poster-cyan"
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 pb-3 border-b border-rule/80">
+                    <div>
+                      <h3 className="font-heading text-2xl sm:text-3xl font-bold uppercase tracking-wide text-ink leading-none">
+                        {item.role}
+                      </h3>
+                      <p className="font-mono text-xs uppercase tracking-wider text-accent mt-1.5 font-semibold">
+                        {item.company} · {item.context}
+                      </p>
+                    </div>
+                    <span className="w-fit rounded-full bg-accent px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-accent-ink tabular-nums shrink-0">
+                      {item.period}
                     </span>
                   </div>
-                  <div className="text-xs font-mono text-muted mb-1">{param.description}</div>
-                  {/* Parameter Level Blocks with Shimmer Pulse */}
-                  <div className="flex gap-1.5">
-                    {Array.from({ length: param.maxLevel }).map((_, idx) => {
-                      const isActive = idx < param.level;
-                      return (
-                        <div
-                          key={idx}
-                          className={`h-3 flex-1 rounded-sm transition-all duration-300 ${
-                            isActive
-                              ? "bg-accent shadow-[0_0_8px_rgba(47,127,224,0.6)] animate-pulse"
-                              : "bg-paper-2 border border-rule/50 opacity-40"
-                          }`}
-                        />
-                      );
-                    })}
+
+                  <p className="font-body text-sm sm:text-base text-ink-2 leading-relaxed">
+                    {item.description}
+                  </p>
+
+                  <ul className="flex flex-col gap-2 text-sm text-ink-2 leading-relaxed">
+                    {item.highlights.map((bullet) => (
+                      <li key={bullet} className="flex items-start gap-2.5">
+                        <span className="mt-2 h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
+                        <span>{bullet}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-rule/70">
+                    <div className="flex flex-wrap gap-1.5">
+                      {item.stack.map((tech) => (
+                        <span
+                          key={tech}
+                          className="rounded-md border border-rule bg-paper-3 px-2.5 py-1 font-mono text-[10px] text-ink-2"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+                    <Link
+                      href="/projects/wargi-kopi"
+                      className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-accent hover:underline"
+                    >
+                      <span>POS Case Study</span>
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
                   </div>
                 </div>
               ))}
-            </div>
-          </MotionReveal>
+            </MotionReveal>
+
+            {/* Education */}
+            <MotionReveal variant="fade-up" delay={0.08} className="flex flex-col gap-4">
+              <div className="inline-flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-[0.2em] text-accent">
+                <GraduationCap className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Education</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {educationData.map((edu) => (
+                  <div
+                    key={edu.institution}
+                    className="rounded-2xl border border-rule bg-paper-2 p-5 flex flex-col gap-2.5"
+                  >
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-muted tabular-nums">
+                      {edu.period}
+                    </span>
+                    <h3 className="font-heading text-xl font-bold uppercase tracking-wide text-ink leading-tight">
+                      {edu.degree}
+                    </h3>
+                    <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
+                      {edu.institution}
+                    </span>
+                    <p className="font-body text-xs sm:text-sm text-ink-2 leading-relaxed">
+                      {edu.description}
+                    </p>
+                    {edu.gpa && (
+                      <span className="mt-auto pt-1 w-fit font-mono text-[11px] font-bold text-accent-ink bg-accent px-2.5 py-0.5 rounded tabular-nums">
+                        {edu.gpa}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </MotionReveal>
+          </div>
+
+          {/* Right: Focus Parameters + Snapshot Card */}
+          <div className="lg:col-span-5 flex flex-col gap-6 lg:border-l lg:border-dashed lg:border-rule lg:pl-10">
+            <MotionReveal
+              variant="fade-left"
+              className="rounded-2xl border-2 border-rule bg-paper-2 p-6 flex flex-col gap-5"
+            >
+              <div className="flex items-center justify-between border-b border-rule pb-3">
+                <span className="font-mono text-xs font-bold uppercase tracking-[0.18em] text-accent">
+                  Focus Parameters
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-muted tabular-nums">
+                  HUD · 04
+                </span>
+              </div>
+
+              <div className="flex flex-col gap-5">
+                {engineeringParameters.map((param) => (
+                  <div key={param.name} className="flex flex-col gap-1.5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-heading text-lg font-bold uppercase tracking-wide text-ink">
+                        {param.name}
+                      </span>
+                      <span className="font-mono text-[10px] font-bold uppercase tracking-wider text-accent">
+                        {param.tier}
+                      </span>
+                    </div>
+                    <span className="font-mono text-[11px] text-muted">{param.focus}</span>
+                    <div
+                      className="grid grid-cols-6 gap-1.5 pt-1"
+                      aria-label={`${param.name}: ${param.level} of ${param.maxLevel}`}
+                    >
+                      {Array.from({ length: param.maxLevel }).map((_, idx) => (
+                        <div
+                          key={idx}
+                          className={
+                            idx < param.level
+                              ? "h-2.5 rounded-xs bg-accent -skew-x-12"
+                              : "h-2.5 rounded-xs bg-paper-3 border border-rule/70 -skew-x-12"
+                          }
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </MotionReveal>
+
+            <MotionReveal
+              variant="fade-left"
+              delay={0.08}
+              className="rounded-2xl border-2 border-accent bg-accent text-accent-ink p-6 flex flex-col gap-4 shadow-poster-dark"
+            >
+              <div className="flex flex-col gap-1.5">
+                <div className="flex items-center gap-2 font-heading text-3xl font-bold uppercase tracking-tight leading-none">
+                  <ShieldCheck className="h-6 w-6 shrink-0" aria-hidden="true" />
+                  <span>{siteConfig.availabilityStatus}</span>
+                </div>
+                <div className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold mt-1 opacity-85">
+                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{siteConfig.location}</span>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                <a
+                  href="#contact"
+                  className="min-h-10 inline-flex items-center gap-1.5 rounded-full bg-paper px-4 py-2 font-mono text-[11px] font-bold uppercase tracking-wider text-ink hover:bg-paper-2 transition-colors"
+                >
+                  <span>Let&apos;s Connect</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <CvAction className="min-h-10 px-4 py-2 border-2 border-paper text-paper hover:bg-paper hover:text-accent" />
+              </div>
+            </MotionReveal>
+          </div>
         </div>
       </div>
-    </DiagonalSection>
+    </DossierSection>
   );
 }

@@ -1,39 +1,89 @@
 "use client";
 
 import React from "react";
-import { MotionReveal } from "@/components/shared/motion-reveal";
+import { motion } from "framer-motion";
+import { cn } from "@/lib/utils";
+import { DH_EASE } from "@/components/shared/motion-reveal";
 
 interface SectionHeaderProps {
-  number: string;   // e.g. "01"
-  title: string;    // e.g. "PROFILE"
-  subtitle?: string; // e.g. "PERSONAL OVERVIEW & PARAMETERS"
+  number: string;
+  title: string;
+  accentWord?: string;
+  subtitle?: string;
+  surface?: "dark" | "light";
+  className?: string;
 }
 
-export function SectionHeader({ number, title, subtitle }: SectionHeaderProps) {
-  return (
-    <MotionReveal variant="fade-right" className="flex flex-col gap-2 mb-8 w-full">
-      <div className="flex items-center gap-4">
-        {/* Slanted Persona 3 Ribbon Banner */}
-        <div className="relative inline-flex items-center gap-3.5 px-5 py-2.5 bg-accent text-accent-ink -skew-x-12 shadow-lg p3-glow-border rounded-sm">
-          {/* Number Badge */}
-          <span className="skew-x-12 font-mono font-black text-lg tracking-wider border-r border-accent-ink/40 pr-3">
-            {number}
-          </span>
-          {/* Title Text */}
-          <h2 className="skew-x-12 font-heading text-2xl sm:text-3xl font-black uppercase tracking-wider text-accent-ink drop-shadow-sm">
-            {title}
-          </h2>
-        </div>
+export function SectionHeader({
+  number,
+  title,
+  accentWord,
+  subtitle,
+  surface = "dark",
+  className,
+}: SectionHeaderProps) {
+  const isLight = surface === "light";
 
-        {/* Tactical Cyan Accent Line */}
-        <div className="h-[2px] flex-1 bg-gradient-to-r from-accent/70 via-accent/30 to-transparent" />
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.55, ease: DH_EASE }}
+      className={cn("relative flex flex-col gap-3 mb-10 sm:mb-14", className)}
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span
+          className={cn(
+            "inline-flex items-center px-3 py-1 font-mono text-xs font-bold uppercase tracking-[0.2em] -skew-x-12 tabular-nums shrink-0",
+            isLight
+              ? "bg-light-ink text-light shadow-poster-sm"
+              : "bg-accent text-accent-ink"
+          )}
+        >
+          <span className="skew-x-12">{number}</span>
+        </span>
+        <div
+          className={cn(
+            "h-[2px] w-10 sm:w-20 shrink-0",
+            isLight ? "bg-accent-strong" : "bg-accent"
+          )}
+        />
+        {subtitle && (
+          <span
+            className={cn(
+              "font-mono text-[11px] sm:text-xs uppercase tracking-[0.15em] font-semibold leading-snug",
+              isLight ? "text-light-muted" : "text-muted"
+            )}
+          >
+            {subtitle}
+          </span>
+        )}
       </div>
 
-      {subtitle && (
-        <p className="font-mono text-xs sm:text-sm text-accent/90 tracking-widest uppercase pl-1 font-medium">
-          // {subtitle}
-        </p>
-      )}
-    </MotionReveal>
+      <h2
+        className={cn(
+          "font-heading text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bold uppercase leading-[0.88] tracking-[-0.01em]",
+          isLight ? "text-light-ink" : "text-ink"
+        )}
+      >
+        <span>{title}</span>
+        {accentWord && (
+          <>
+            {" "}
+            <span
+              className={cn(
+                "inline-block px-3 sm:px-4 py-0.5 -skew-x-6 mt-1",
+                isLight
+                  ? "bg-accent-strong text-white shadow-poster-sm"
+                  : "bg-accent text-accent-ink"
+              )}
+            >
+              <span className="inline-block skew-x-6">{accentWord}</span>
+            </span>
+          </>
+        )}
+      </h2>
+    </motion.div>
   );
 }
