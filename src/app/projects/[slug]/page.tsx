@@ -13,6 +13,7 @@ import { ScrollProgress } from "@/components/shared/scroll-progress";
 import { Footer } from "@/components/shared/footer";
 import { SystemPreview } from "@/components/shared/system-preview";
 import { StickyReadingBar } from "@/components/projects/sticky-reading-bar";
+import { BoldText, stripBold } from "@/components/shared/bold-text";
 
 export function generateStaticParams() {
   return systems.map((system) => ({ slug: system.slug }));
@@ -30,7 +31,7 @@ export async function generateMetadata({
   }
   return {
     title: `${system.name} — Case Study | ${siteConfig.handle}`,
-    description: system.summary,
+    description: stripBold(system.summary),
   };
 }
 
@@ -189,7 +190,11 @@ export default async function ProjectDetailPage({
                 Problem &amp; Context
               </h2>
               <p className="font-body text-sm sm:text-base text-light-ink-2 leading-relaxed">
-                {system.challenge}
+                <BoldText
+                  text={system.challenge}
+                  strongClassName="font-bold text-light-ink"
+                  codeClassName="font-mono text-[12px] px-1.5 py-0.5 rounded bg-light-3 text-accent-strong"
+                />
               </p>
             </section>
 
@@ -198,7 +203,11 @@ export default async function ProjectDetailPage({
                 Architecture
               </h2>
               <p className="font-body text-sm sm:text-base text-ink-2 leading-relaxed">
-                {system.architecture}
+                <BoldText
+                  text={system.architecture}
+                  strongClassName="font-bold text-ink"
+                  codeClassName="font-mono text-[12px] px-1.5 py-0.5 rounded bg-paper-3 text-accent"
+                />
               </p>
             </section>
           </div>
@@ -218,7 +227,13 @@ export default async function ProjectDetailPage({
                     className="mt-2 h-2 w-2 rounded-xs bg-accent-strong -skew-x-12 shrink-0"
                     aria-hidden="true"
                   />
-                  <span>{highlight}</span>
+                  <span>
+                    <BoldText
+                      text={highlight}
+                      strongClassName="font-bold text-light-ink"
+                      codeClassName="font-mono text-[12px] px-1.5 py-0.5 rounded bg-light-3 text-accent-strong"
+                    />
+                  </span>
                 </li>
               ))}
             </ul>
@@ -276,7 +291,13 @@ export default async function ProjectDetailPage({
                   className="flex items-start gap-3 font-body text-sm sm:text-base leading-relaxed opacity-95"
                 >
                   <CheckCircle2 className="h-4 w-4 mt-1 shrink-0" aria-hidden="true" />
-                  <span>{outcome}</span>
+                  <span>
+                    <BoldText
+                      text={outcome}
+                      strongClassName="font-bold text-white"
+                      codeClassName="font-mono text-[12px] px-1.5 py-0.5 rounded bg-white/15 text-white"
+                    />
+                  </span>
                 </li>
               ))}
             </ul>

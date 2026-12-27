@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { ArrowRight, ExternalLink, RotateCw } from "lucide-react";
 import type { SystemEntry } from "@/data/projects";
 import { SystemPreview } from "@/components/shared/system-preview";
+import { BoldText } from "@/components/shared/bold-text";
 import { cn } from "@/lib/utils";
 
 interface TarotCardProps {
@@ -37,7 +38,7 @@ export function TarotCard({
       className={cn("h-full [perspective:1400px] group", className)}
     >
       <div
-        className="relative h-full min-h-[520px] w-full transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none"
+        className="relative h-full min-h-[540px] w-full transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none"
         style={{
           transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
           transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
@@ -177,14 +178,20 @@ export function TarotCard({
             </span>
           </div>
 
-          <ul className="flex flex-col gap-2.5 text-xs sm:text-[13px] text-light-ink-2 leading-snug flex-1">
+          <ul className="flex flex-col gap-2 text-xs sm:text-[13px] text-light-ink-2 leading-snug flex-1">
             {system.highlights.slice(0, 3).map((highlight) => (
-              <li key={highlight} className="flex items-start gap-2.5">
+              <li key={highlight} className="flex items-start gap-2">
                 <span
                   className="mt-1.5 h-2 w-2 rounded-xs bg-accent-strong shrink-0 -skew-x-12"
                   aria-hidden="true"
                 />
-                <span>{highlight}</span>
+                <span>
+                  <BoldText
+                    text={highlight}
+                    strongClassName="font-bold text-light-ink"
+                    codeClassName="font-mono text-[11px] px-1 py-0.5 rounded bg-light-3 text-accent-strong"
+                  />
+                </span>
               </li>
             ))}
           </ul>

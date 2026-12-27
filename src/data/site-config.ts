@@ -27,9 +27,11 @@ export interface EngineeringParameter {
 export interface EducationEntry {
   institution: string;
   degree: string;
+  track?: string;
   period: string;
   description: string;
   gpa?: string;
+  coursework?: string;
 }
 
 export interface ExperienceEntry {
@@ -62,44 +64,44 @@ export const siteConfig: SiteConfig = {
   handle: "ZharfanFw",
   title: "ZharfanFw — Backend & Full-Stack Software Engineer",
   description:
-    "Portfolio of Zharfan Faza Wibawa (ZharfanFw). Computer Science undergraduate at UPI building production POS infrastructure, self-hosted apps, and reliable full-stack systems.",
-  eyebrow: "Software Engineer · Backend & Full-Stack",
+    "Portfolio of Zharfan Faza Wibawa (ZharfanFw). Computer Science undergraduate at UPI building production POS infrastructure, security-hardened APIs, and CI/CD pipelines.",
+  eyebrow: "Software Engineer · Backend & DevOps",
   heroSummary:
-    "Building reliable backend services, relational data models, and self-hosted production infrastructure — paired with crisp web interfaces in Next.js.",
+    "Building production backend APIs, transactional SQL schemas, and self-hosted Docker infrastructure — complete with GitHub Actions CI/CD and Next.js interfaces.",
   availabilityStatus: "Open for Opportunities",
   location: "Bandung, Indonesia",
   timeZone: "Asia/Jakarta",
   email: "zharfanfw.dev@gmail.com",
   githubUrl: "https://github.com/ZharfanFw",
   linkedinUrl: "https://linkedin.com/in/zharfanfw",
-  cvUrl: null,
+  cvUrl: "/cv.pdf",
 };
 
 export const engineeringParameters: EngineeringParameter[] = [
   {
     name: "API & Backend Design",
-    focus: "Hono · Fastify · Node.js",
+    focus: "Hono · Fastify 5 · Express 4 · Node 22",
     level: 6,
     maxLevel: 6,
     tier: "Core",
   },
   {
-    name: "Data & Schema Integrity",
-    focus: "PostgreSQL · SQLite · Drizzle",
+    name: "Data & Security",
+    focus: "PG 16 · RLS · FOR UPDATE · SQLite WAL",
     level: 5,
     maxLevel: 6,
     tier: "Strong",
   },
   {
-    name: "Linux & Self-Hosted Ops",
-    focus: "Docker · Reverse Proxy · LAN",
+    name: "DevOps & Self-Hosting",
+    focus: "Docker · GHCR · Caddy · Tailscale",
     level: 5,
     maxLevel: 6,
     tier: "Strong",
   },
   {
-    name: "Frontend & App Craft",
-    focus: "Next.js · React · Vue · PWA",
+    name: "Frontend & Testing",
+    focus: "Next.js 16 · Vue · Vitest · CI Gates",
     level: 4,
     maxLevel: 6,
     tier: "Solid",
@@ -110,9 +112,10 @@ export const educationData: EducationEntry[] = [
   {
     institution: "Universitas Pendidikan Indonesia",
     degree: "Bachelor of Computer Science",
-    period: "2024 — Present",
+    track: "Game Development Track",
+    period: "Sep 2024 — Present",
     description:
-      "Coursework and project focus across database systems, software architecture, algorithms, and backend engineering.",
+      "Focusing on **Operating Systems**, **Database Systems**, **Cloud Computing**, **Information Security**, and **Software Testing**.",
     gpa: "GPA 3.47 / 4.00",
   },
   {
@@ -127,99 +130,116 @@ export const educationData: EducationEntry[] = [
 export const experienceData: ExperienceEntry[] = [
   {
     company: "Wargi Kopi",
-    context: "Family Business · Production",
-    role: "Full Stack Engineer & DevOps",
+    context: "Freelance · Production",
+    role: "Full Stack Developer",
     period: "May 2026 — Present",
     description:
-      "Designed, shipped, and operate the live Point of Sale and operations platform powering daily coffee shop orders on self-hosted Linux infrastructure.",
+      "Architected, shipped, and self-host the live cafe ecosystem powering daily operations inside a **Turborepo** monorepo on personal **Linux** infrastructure.",
     highlights: [
-      "Provisioned an on-premise Linux home server running PostgreSQL, backend APIs, Docker containers, and local LAN routing with automatic service recovery.",
-      "Migrated the modular REST API from Elysia to Hono so the runtime works reliably across home-server CPU architectures without sacrificing TypeScript ergonomics.",
-      "Modeled immutable order-item snapshots in PostgreSQL with Drizzle ORM so future menu or price edits never alter historical bookkeeping.",
-      "Built a standalone PWA tablet POS in Next.js with a dual-phase kitchen/customer workflow and CSS Print API thermal receipt dispatch.",
-      "Shipped an operations dashboard with custom SVG analytics tracking revenue trends, peak hours, and menu profitability.",
+      "Built a **Turborepo** monorepo powering **3 Next.js apps** (pos, pos-event, dashboard) and a modular **Hono** REST API (migrated from **Elysia**) with **69 endpoints** across **7 domain modules**, **Zod** validation, **bcryptjs**, and **JWT httpOnly cookie RBAC** (admin, kasir).",
+      "Designed a **21-table PostgreSQL 16** schema with **Drizzle ORM** using **integer IDR** pricing and an immutable order-item/modifier snapshot pattern so historical revenue and cost records stay accurate after menu price changes.",
+      "Automated **CI/CD** with **GitHub Actions** running `tsc --noEmit` checks before building and pushing a **4-service Docker matrix** (api, pos, pos-event, dashboard) to **GHCR** via **Buildx**.",
+      "Self-hosted the **5-container Docker Compose** stack behind **Caddy**, **Tailscale VPN**, and **Pi-hole DNS**, handling live outage recovery and automated `pg_dump | gzip` backups with **60-day retention** (**Bash**).",
     ],
-    stack: ["Hono", "PostgreSQL", "Drizzle ORM", "Next.js", "PWA", "Docker", "Linux"],
+    stack: [
+      "Turborepo",
+      "Hono",
+      "Next.js",
+      "PostgreSQL 16",
+      "Drizzle ORM",
+      "Docker",
+      "GHCR",
+      "Caddy",
+      "Tailscale",
+      "Pi-hole",
+    ],
   },
 ];
 
 export const flagshipPillars: ArchitecturePillar[] = [
   {
-    title: "Order Snapshot Integrity",
-    badge: "PostgreSQL & Drizzle",
+    title: "21-Table Snapshot Schema",
+    badge: "PostgreSQL 16 & Drizzle",
     problem:
-      "Master-table references alone cause historical reports to drift whenever menu item names or prices change later.",
+      "Master-table joins alone cause historical revenue and cost reports to drift whenever menu names, modifiers, or prices change.",
     solution:
-      "Captured immutable line-item snapshots (item name, unit price, and subtotal) inside each order transaction at checkout time.",
-    impact: "Audit-ready historical sales records resilient to ongoing menu updates.",
+      "Designed a **21-table PostgreSQL 16** schema using **integer IDR** pricing and immutable **order-item & modifier snapshots** committed inside checkout transactions.",
+    impact: "Audit-ready sales and COGS records resilient to ongoing menu edits.",
   },
   {
-    title: "Zero-Driver Thermal Receipts",
-    badge: "Web Print API",
+    title: "69-Endpoint Monorepo API",
+    badge: "Turborepo · Hono · RBAC",
     problem:
-      "Proprietary printer drivers across mixed cafe tablets break frequently after OS updates and complicate device replacement.",
+      "The initial **Elysia/Bun** prototype hit CPU compatibility issues on home-server hardware while multiple apps needed shared auth and types.",
     solution:
-      "Engineered 58mm/80mm @media print stylesheets with automatic kitchen-slip and customer-receipt splitting straight from the browser.",
-    impact: "Plug-and-play tablet printing with near-instant dispatch and zero driver maintenance.",
+      "Built a **Turborepo** monorepo uniting **3 Next.js apps** (pos, pos-event, dashboard) and a **Hono** REST API with **69 endpoints** across **7 domain modules**, **Zod**, and **JWT httpOnly RBAC**.",
+    impact: "Portable Node.js runtime serving role-scoped admin and cashier workflows.",
   },
   {
-    title: "Runtime Portability: Elysia to Hono",
-    badge: "Backend & Infra",
+    title: "Automated CI/CD & Self-Hosting",
+    badge: "Docker · GHCR · Caddy",
     problem:
-      "The initial Elysia/Bun prototype ran into CPU compatibility constraints on the cafe's on-premise home server hardware.",
+      "Manual server builds slow down production fixes, and losing local database state during power cuts risks daily bookkeeping.",
     solution:
-      "Refactored routing onto Hono's web-standard API so the service runs predictably inside Docker on standard Node.js environments.",
-    impact: "Hardware-agnostic, low-latency local LAN API stability for daily cafe operations.",
+      "Wired **GitHub Actions** + **Buildx** to push a **4-service Docker matrix** to **GHCR**, running a **5-container Compose** stack behind **Caddy**, **Tailscale**, and **Pi-hole** with **Bash** `pg_dump | gzip` backups.",
+    impact: "Zero-hassle updates, secure remote ops, and **60-day backup retention**.",
   },
 ];
 
 export const skillGroups: SkillGroup[] = [
   {
     category: "Languages",
-    summary: "Daily backend, web, game scripting, and plugin languages.",
-    items: ["TypeScript", "JavaScript", "SQL", "Java", "GDScript", "Luau"],
+    summary: "Daily backend, web, scripting, game, and plugin languages.",
+    items: ["TypeScript", "JavaScript", "SQL", "Bash", "Python", "Java", "GDScript", "Luau"],
   },
   {
-    category: "Backend & Data",
-    summary: "APIs, ORMs, validation, auth, and relational persistence.",
+    category: "Backend & APIs",
+    summary: "Modular monorepos, REST APIs, schema validation, and auth.",
     items: [
       "Hono",
       "Elysia",
-      "Fastify",
-      "Node.js",
-      "Drizzle ORM",
-      "PostgreSQL",
-      "MySQL",
-      "SQLite",
+      "Fastify 5",
+      "Express 4",
+      "Node.js 22",
+      "Turborepo",
+      "REST APIs",
       "Zod",
-      "JWT / bcrypt",
+      "JWT (httpOnly)",
+      "RBAC",
+      "Drizzle ORM",
     ],
   },
   {
-    category: "Frontend & Mobile",
-    summary: "Responsive web interfaces, mobile clients, and standalone PWAs.",
+    category: "Databases & Security",
+    summary: "Transactional SQL modeling, isolation, row locking, and backups.",
     items: [
-      "Next.js",
-      "React",
-      "Vue.js",
-      "React Native",
-      "Tailwind CSS",
-      "PWA",
-      "Swing GUI",
+      "PostgreSQL 16",
+      "Supabase (RLS)",
+      "MySQL 8 / MariaDB",
+      "SQLite (WAL)",
+      "better-sqlite3",
+      "FOR UPDATE Locking",
+      "pg_dump Backups",
     ],
   },
   {
-    category: "Infra, Testing & Creative",
-    summary: "Self-hosted deployment, automated tests, and interactive tooling.",
+    category: "DevOps, Testing & Frontend",
+    summary: "Multi-arch CI/CD, self-hosted networking, automated tests, and UIs.",
     items: [
-      "Docker",
-      "Linux",
-      "Git",
-      "Supabase",
+      "Docker & Compose",
+      "Multi-Arch Builds",
+      "GitHub Actions",
+      "GHCR",
+      "Caddy",
+      "Tailscale",
+      "Pi-hole",
+      "Linux (Arch)",
       "Vitest",
       "JUnit 5",
+      "Next.js 16",
+      "Vue.js",
+      "React Native",
       "Godot 4",
-      "Aseprite",
     ],
   },
 ];

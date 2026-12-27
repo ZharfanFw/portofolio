@@ -8,6 +8,7 @@ import { DossierSection } from "@/components/shared/dossier-section";
 import { DH_EASE, MotionReveal } from "@/components/shared/motion-reveal";
 import { SectionHeader } from "@/components/shared/section-header";
 import { SystemPreview } from "@/components/shared/system-preview";
+import { BoldText } from "@/components/shared/bold-text";
 import { flagshipPillars } from "@/data/site-config";
 import { getFeaturedSystem } from "@/data/projects";
 
@@ -22,30 +23,30 @@ const TABS: Array<{ id: TabId; label: string }> = [
 const PIPELINE_STEPS = [
   {
     step: "01",
-    title: "PWA Tablet POS",
-    subtitle: "Client Layer",
-    detail: "Standalone Next.js tablet UI with menu browsing, cart management, and offline-friendly caching.",
+    title: "3 Next.js Apps",
+    subtitle: "Turborepo Clients",
+    detail: "pos, pos-event, and dashboard sharing types and UI inside one Turborepo monorepo.",
     icon: Layers,
   },
   {
     step: "02",
-    title: "Hono REST API",
-    subtitle: "Service Layer",
-    detail: "Web-standard API gateway migrated from Elysia for hardware-agnostic Node.js execution over LAN.",
+    title: "69-Endpoint API",
+    subtitle: "Hono + RBAC",
+    detail: "7 domain modules migrated from Elysia with Zod validation, bcryptjs, and JWT httpOnly cookie RBAC.",
     icon: Server,
   },
   {
     step: "03",
-    title: "PostgreSQL + Drizzle",
-    subtitle: "Persistence",
-    detail: "Atomic ACID order commits storing immutable price and item snapshots inside every checkout record.",
+    title: "21-Table PG 16",
+    subtitle: "Drizzle + Snapshots",
+    detail: "Integer IDR pricing and immutable order-item/modifier snapshots with automated 60-day backups.",
     icon: Database,
   },
   {
     step: "04",
-    title: "Thermal Dispatch",
-    subtitle: "Hardware Output",
-    detail: "Zero-driver 58mm/80mm @media print receipts splitting unpaid kitchen slips from customer bills.",
+    title: "5-Container Stack",
+    subtitle: "GHCR · Caddy · VPN",
+    detail: "GitHub Actions Buildx pushes a 4-service Docker matrix run behind Caddy, Tailscale, and Pi-hole.",
     icon: Printer,
   },
 ];
@@ -74,7 +75,7 @@ export function CaseStudy() {
           number="02"
           title="Wargi Kopi"
           accentWord="POS"
-          subtitle="Flagship Production Case Study · Family Business"
+          subtitle="Flagship Production Case Study · Freelance"
           surface="light"
         />
 
@@ -99,16 +100,16 @@ export function CaseStudy() {
 
             <div className="grid grid-cols-3 gap-2.5 font-mono">
               <div className="rounded-xl border-2 border-light-ink bg-light-2 px-3 py-2.5 shadow-poster-sm">
-                <div className="text-[9px] uppercase tracking-wider text-light-muted">Topology</div>
-                <div className="text-xs font-bold text-light-ink mt-0.5">Monolith</div>
+                <div className="text-[9px] uppercase tracking-wider text-light-muted">Endpoints</div>
+                <div className="text-xs font-bold text-light-ink mt-0.5 tabular-nums">69 / 7 Mod</div>
               </div>
               <div className="rounded-xl border-2 border-light-ink bg-light-2 px-3 py-2.5 shadow-poster-sm">
-                <div className="text-[9px] uppercase tracking-wider text-light-muted">Runtime</div>
-                <div className="text-xs font-bold text-accent-strong mt-0.5">Hono/Node</div>
+                <div className="text-[9px] uppercase tracking-wider text-light-muted">Database</div>
+                <div className="text-xs font-bold text-accent-strong mt-0.5 tabular-nums">21 Tables</div>
               </div>
               <div className="rounded-xl border-2 border-light-ink bg-light-2 px-3 py-2.5 shadow-poster-sm">
-                <div className="text-[9px] uppercase tracking-wider text-light-muted">Storage</div>
-                <div className="text-xs font-bold text-light-ink mt-0.5">PG 16</div>
+                <div className="text-[9px] uppercase tracking-wider text-light-muted">Deploy</div>
+                <div className="text-xs font-bold text-light-ink mt-0.5 tabular-nums">5 Docker</div>
               </div>
             </div>
 
@@ -308,12 +309,20 @@ export function CaseStudy() {
                   {pillar.title}
                 </h4>
                 <p className="text-xs sm:text-sm text-light-muted leading-relaxed">
-                  <strong className="text-light-ink font-semibold">Challenge:</strong>{" "}
-                  {pillar.problem}
+                  <strong className="text-light-ink font-bold">Challenge:</strong>{" "}
+                  <BoldText
+                    text={pillar.problem}
+                    strongClassName="font-semibold text-light-ink"
+                    codeClassName="font-mono text-[11px] px-1 py-0.5 rounded bg-light-3 text-light-ink"
+                  />
                 </p>
                 <p className="text-xs sm:text-sm text-light-ink-2 leading-relaxed">
-                  <strong className="text-accent-strong font-semibold">Solution:</strong>{" "}
-                  {pillar.solution}
+                  <strong className="text-accent-strong font-bold">Solution:</strong>{" "}
+                  <BoldText
+                    text={pillar.solution}
+                    strongClassName="font-bold text-light-ink"
+                    codeClassName="font-mono text-[11px] px-1 py-0.5 rounded bg-light-3 text-accent-strong"
+                  />
                 </p>
               </div>
               <div className="pt-3 border-t border-light-rule flex items-start gap-2">
@@ -322,7 +331,10 @@ export function CaseStudy() {
                   aria-hidden="true"
                 />
                 <span className="font-mono text-xs font-medium text-light-ink leading-relaxed">
-                  {pillar.impact}
+                  <BoldText
+                    text={pillar.impact}
+                    strongClassName="font-bold text-accent-strong"
+                  />
                 </span>
               </div>
             </MotionReveal>

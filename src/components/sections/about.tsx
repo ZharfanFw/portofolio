@@ -7,6 +7,7 @@ import { DossierSection } from "@/components/shared/dossier-section";
 import { MotionReveal, ScrollScrubText } from "@/components/shared/motion-reveal";
 import { SectionHeader } from "@/components/shared/section-header";
 import { CvAction } from "@/components/shared/cv-action";
+import { BoldText } from "@/components/shared/bold-text";
 import {
   educationData,
   engineeringParameters,
@@ -78,14 +79,23 @@ export function About() {
                   </div>
 
                   <p className="font-body text-sm sm:text-base text-ink-2 leading-relaxed">
-                    {item.description}
+                    <BoldText
+                      text={item.description}
+                      strongClassName="font-bold text-ink"
+                    />
                   </p>
 
-                  <ul className="flex flex-col gap-2 text-sm text-ink-2 leading-relaxed">
+                  <ul className="flex flex-col gap-2.5 text-sm text-ink-2 leading-relaxed">
                     {item.highlights.map((bullet) => (
                       <li key={bullet} className="flex items-start gap-2.5">
                         <span className="mt-2 h-1.5 w-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
-                        <span>{bullet}</span>
+                        <span>
+                          <BoldText
+                            text={bullet}
+                            strongClassName="font-bold text-ink"
+                            codeClassName="font-mono text-[12px] px-1.5 py-0.5 rounded bg-paper-3 text-accent border border-rule/70"
+                          />
+                        </span>
                       </li>
                     ))}
                   </ul>
@@ -132,11 +142,19 @@ export function About() {
                     <h3 className="font-heading text-xl font-bold uppercase tracking-wide text-ink leading-tight">
                       {edu.degree}
                     </h3>
+                    {edu.track && (
+                      <span className="font-mono text-[10px] uppercase tracking-wider text-ink-2">
+                        {edu.track}
+                      </span>
+                    )}
                     <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-accent">
                       {edu.institution}
                     </span>
                     <p className="font-body text-xs sm:text-sm text-ink-2 leading-relaxed">
-                      {edu.description}
+                      <BoldText
+                        text={edu.description}
+                        strongClassName="font-semibold text-ink"
+                      />
                     </p>
                     {edu.gpa && (
                       <span className="mt-auto pt-1 w-fit font-mono text-[11px] font-bold text-accent-ink bg-accent px-2.5 py-0.5 rounded tabular-nums">
