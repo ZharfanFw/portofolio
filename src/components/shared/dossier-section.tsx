@@ -33,8 +33,9 @@ export function DossierSection({
     offset: ["start end", "start 0.25"],
   });
 
-  // Subtle physical lift without clipping sticky descendants.
-  const y = useTransform(scrollYProgress, [0, 1], [32, 0]);
+  // Tactile physical panel lift on scroll without clipping sticky descendants.
+  const y = useTransform(scrollYProgress, [0, 1], [44, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.975, 1]);
   const isLight = surface === "light";
 
   return (
@@ -49,9 +50,9 @@ export function DossierSection({
       )}
     >
       <motion.div
-        style={allowSticky ? undefined : { y }}
+        style={allowSticky ? undefined : { y, scale }}
         className={cn(
-          "relative w-full rounded-t-[2.25rem] sm:rounded-t-[3rem] panel-elevation border-t-2",
+          "relative w-full rounded-t-[2.25rem] sm:rounded-t-[3rem] panel-elevation border-t-2 origin-top will-change-transform",
           isLight
             ? "bg-light pattern-grid-light text-light-ink border-light-ink/90"
             : "bg-paper pattern-grid-dark text-ink border-accent/70"

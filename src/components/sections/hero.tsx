@@ -100,16 +100,24 @@ function CollageCard({
 
 export function Hero() {
   const stageRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({
+
+  // Fires across both mobile (0 -> ~100svh) and desktop (0 -> 175vh).
+  const { scrollYProgress: parallaxProgress } = useScroll({
+    target: stageRef,
+    offset: ["start start", "end start"],
+  });
+
+  // Pinned collage reveal across desktop sticky range.
+  const { scrollYProgress: collageProgress } = useScroll({
     target: stageRef,
     offset: ["start start", "end end"],
   });
 
-  const bgWordLeftX = useTransform(scrollYProgress, [0, 1], [0, -90]);
-  const bgWordRightX = useTransform(scrollYProgress, [0, 1], [0, 90]);
-  const portraitScale = useTransform(scrollYProgress, [0, 0.65], [1, 0.92]);
-  const portraitY = useTransform(scrollYProgress, [0, 1], [0, -24]);
-  const clockRotate = useTransform(scrollYProgress, [0, 1], [0, 42]);
+  const bgWordLeftX = useTransform(parallaxProgress, [0, 1], [0, -110]);
+  const bgWordRightX = useTransform(parallaxProgress, [0, 1], [0, 110]);
+  const portraitScale = useTransform(parallaxProgress, [0, 0.7], [1, 0.93]);
+  const portraitY = useTransform(parallaxProgress, [0, 1], [0, -28]);
+  const clockRotate = useTransform(parallaxProgress, [0, 1], [0, 120]);
 
   return (
     <section
@@ -125,13 +133,13 @@ export function Hero() {
         >
           <motion.span
             style={{ x: bgWordLeftX }}
-            className="font-heading font-bold uppercase whitespace-nowrap text-[24vw] lg:text-[18vw] leading-[0.8] tracking-tight text-stroke-dark -ml-6"
+            className="font-heading font-bold uppercase whitespace-nowrap text-[24vw] lg:text-[18vw] leading-[0.8] tracking-tight text-stroke-dark -ml-6 will-change-transform"
           >
             ZHARFAN
           </motion.span>
           <motion.span
             style={{ x: bgWordRightX }}
-            className="font-heading font-bold uppercase whitespace-nowrap text-[22vw] lg:text-[16vw] leading-[0.8] tracking-tight text-accent-strong/10 text-right -mr-4"
+            className="font-heading font-bold uppercase whitespace-nowrap text-[22vw] lg:text-[16vw] leading-[0.8] tracking-tight text-accent-strong/10 text-right -mr-4 will-change-transform"
           >
             PORTFOLIO
           </motion.span>
@@ -139,7 +147,7 @@ export function Hero() {
 
         {/* Floating collage cards that emerge on scroll (Desktop) */}
         {COLLAGE_CARDS.map((card) => (
-          <CollageCard key={card.code} card={card} progress={scrollYProgress} />
+          <CollageCard key={card.code} card={card} progress={collageProgress} />
         ))}
 
         {/* Top center eyebrow */}
@@ -184,7 +192,7 @@ export function Hero() {
             initial={{ opacity: 0, y: 24, scale: 0.94 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.65, delay: 0.08, ease: DH_EASE }}
-            className="lg:col-span-4 relative flex flex-col items-center order-1 lg:order-2"
+            className="lg:col-span-4 relative flex flex-col items-center order-1 lg:order-2 will-change-transform"
           >
             <div className="relative w-52 sm:w-72 lg:w-[19rem] xl:w-[21rem] aspect-[4/5]">
               {/* Hard cobalt offset plate */}
@@ -216,7 +224,7 @@ export function Hero() {
               <motion.div
                 style={{ rotate: clockRotate }}
                 aria-hidden="true"
-                className="absolute -top-5 -right-5 h-16 w-16 rounded-full border-2 border-light-ink bg-paper flex items-center justify-center shadow-poster-cobalt"
+                className="absolute -top-5 -right-5 h-16 w-16 rounded-full border-2 border-light-ink bg-paper flex items-center justify-center shadow-poster-cobalt will-change-transform"
               >
                 <svg viewBox="0 0 64 64" className="h-12 w-12">
                   <circle
@@ -281,7 +289,7 @@ export function Hero() {
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2.5">
               <a
                 href="#case-study"
-                className="min-h-11 inline-flex items-center gap-2 rounded-full border-2 border-light-ink bg-accent-strong px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-poster-sm hover:-translate-y-0.5 transition-transform"
+                className="min-h-11 inline-flex items-center gap-2 rounded-full border-2 border-light-ink bg-accent-strong px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-white shadow-poster-sm hover:-translate-y-0.5 active:scale-95 transition-all"
               >
                 <span>Case Study</span>
                 <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
@@ -289,16 +297,43 @@ export function Hero() {
 
               <Link
                 href="/projects"
-                className="min-h-11 inline-flex items-center gap-2 rounded-full border-2 border-light-ink bg-light-2 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-light-ink shadow-poster-sm hover:bg-paper hover:text-ink transition-colors"
+                className="min-h-11 inline-flex items-center gap-2 rounded-full border-2 border-light-ink bg-light-2 px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-light-ink shadow-poster-sm hover:bg-paper hover:text-ink active:scale-95 transition-all"
               >
                 <span>All {systems.length}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Link>
 
-              <CvAction className="min-h-11 px-4 py-2.5 border-2 border-light-ink bg-light-3 text-light-ink hover:bg-paper hover:text-accent" />
+              <CvAction className="min-h-11 px-4 py-2.5 border-2 border-light-ink bg-light-3 text-light-ink hover:bg-paper hover:text-accent active:scale-95" />
             </div>
           </motion.div>
         </div>
+
+        {/* Mobile featured Arcana quick-peek strip */}
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, delay: 0.24, ease: DH_EASE }}
+          className="lg:hidden relative z-20 -mx-5 sm:-mx-8 px-5 sm:px-8 pb-4 overflow-x-auto flex gap-3 snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {COLLAGE_CARDS.map((card) => (
+            <Link
+              key={card.code}
+              href={card.href}
+              className="snap-start shrink-0 w-48 rounded-2xl border-2 border-light-ink bg-paper text-ink p-3.5 shadow-poster-cobalt active:scale-95 transition-transform"
+            >
+              <div className="flex items-center justify-between font-mono text-[10px] uppercase tracking-wider">
+                <span className="rounded bg-accent px-1.5 py-0.5 text-accent-ink font-bold tabular-nums">
+                  {card.code}
+                </span>
+                <span className="text-muted">Arcana</span>
+              </div>
+              <div className="font-heading text-lg font-bold uppercase tracking-wide mt-2 leading-none">
+                {card.title}
+              </div>
+              <div className="font-mono text-[10px] text-accent mt-1">{card.meta}</div>
+            </Link>
+          ))}
+        </motion.div>
 
         {/* Bottom quick-jump chapter dock */}
         <div className="relative z-20 mx-auto w-full max-w-6xl flex flex-wrap items-center justify-between gap-3 pt-4 border-t-2 border-light-ink/15">
@@ -307,7 +342,7 @@ export function Hero() {
               <a
                 key={item.href}
                 href={item.href}
-                className="inline-flex items-center gap-1.5 rounded-full border border-light-ink/30 bg-light-2/90 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-light-ink hover:border-accent-strong hover:text-accent-strong transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-full border border-light-ink/30 bg-light-2/90 px-3 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-light-ink hover:border-accent-strong hover:text-accent-strong active:scale-95 transition-all"
               >
                 <span className="text-accent-strong font-bold tabular-nums">{item.num}</span>
                 <span>{item.label}</span>

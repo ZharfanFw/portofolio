@@ -34,21 +34,25 @@ export function TarotCard({
   return (
     <motion.div
       whileHover={{ y: -6 }}
+      whileTap={{ scale: 0.985 }}
       transition={{ type: "spring", stiffness: 320, damping: 24 }}
       className={cn("h-full [perspective:1400px] group", className)}
     >
-      <div
-        className="relative h-full min-h-[540px] w-full transition-transform duration-500 [transform-style:preserve-3d] motion-reduce:transition-none"
-        style={{
-          transform: flipped ? "rotateY(180deg)" : "rotateY(0deg)",
-          transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
-        }}
+      <motion.div
+        animate={{ rotateY: flipped ? 180 : 0 }}
+        transition={{ type: "spring", stiffness: 250, damping: 24, mass: 0.85 }}
+        className="relative h-full min-h-[540px] w-full [transform-style:preserve-3d] will-change-transform"
       >
         {/* Front Face: Bold editorial Arcana poster card */}
         <article
           aria-hidden={flipped}
+          style={{
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            transform: "rotateY(0deg) translateZ(1px)",
+          }}
           className={cn(
-            "absolute inset-0 flex flex-col gap-3.5 rounded-[1.5rem] border-2 border-rule bg-paper-2 p-5 [backface-visibility:hidden] transition-all group-hover:border-accent shadow-poster-dark",
+            "absolute inset-0 flex flex-col gap-3.5 rounded-[1.5rem] border-2 border-rule bg-paper-2 p-5 transition-colors group-hover:border-accent shadow-poster-dark",
             flipped && "pointer-events-none"
           )}
         >
@@ -134,7 +138,7 @@ export function TarotCard({
             <Link
               href={`/projects/${system.slug}`}
               tabIndex={flipped ? -1 : 0}
-              className="min-h-9 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 font-mono text-[11px] font-bold uppercase tracking-wider text-accent-ink hover:brightness-110 transition-all"
+              className="min-h-9 inline-flex items-center gap-1.5 rounded-full bg-accent px-3.5 font-mono text-[11px] font-bold uppercase tracking-wider text-accent-ink hover:brightness-110 active:scale-95 transition-all"
             >
               <span>Explore</span>
               <ArrowRight className="h-3 w-3" aria-hidden="true" />
@@ -145,11 +149,15 @@ export function TarotCard({
         {/* Back Face: Deep engineering details */}
         <article
           aria-hidden={!flipped}
+          style={{
+            backfaceVisibility: "hidden",
+            WebkitBackfaceVisibility: "hidden",
+            transform: "rotateY(180deg) translateZ(1px)",
+          }}
           className={cn(
-            "absolute inset-0 flex flex-col gap-3.5 rounded-[1.5rem] border-2 border-accent bg-light text-light-ink p-5 [backface-visibility:hidden] shadow-poster-cyan",
+            "absolute inset-0 flex flex-col gap-3.5 rounded-[1.5rem] border-2 border-accent bg-light text-light-ink p-5 shadow-poster-cyan",
             !flipped && "pointer-events-none"
           )}
-          style={{ transform: "rotateY(180deg)" }}
         >
           <div className="flex items-center justify-between border-b-2 border-light-ink/15 pb-3">
             <div className="min-w-0 pr-2">
@@ -165,7 +173,7 @@ export function TarotCard({
               onClick={toggleFlip}
               tabIndex={flipped ? 0 : -1}
               aria-label={`Flip ${system.name} back to summary`}
-              className="min-h-10 min-w-10 shrink-0 inline-flex items-center justify-center rounded-full border-2 border-light-ink bg-light-2 text-light-ink hover:bg-paper hover:text-accent transition-colors cursor-pointer"
+              className="min-h-10 min-w-10 shrink-0 inline-flex items-center justify-center rounded-full border-2 border-light-ink bg-light-2 text-light-ink hover:bg-paper hover:text-accent active:scale-95 transition-all cursor-pointer"
             >
               <RotateCw className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -216,7 +224,7 @@ export function TarotCard({
             <Link
               href={`/projects/${system.slug}`}
               tabIndex={flipped ? 0 : -1}
-              className="flex-1 min-h-10 inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-light-ink bg-paper px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-ink hover:bg-accent-strong hover:border-accent-strong hover:text-white transition-colors"
+              className="flex-1 min-h-10 inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-light-ink bg-paper px-3 font-mono text-[11px] font-bold uppercase tracking-wider text-ink hover:bg-accent-strong hover:border-accent-strong hover:text-white active:scale-95 transition-all"
             >
               <span>Full Case Study</span>
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -227,7 +235,7 @@ export function TarotCard({
                 target="_blank"
                 rel="noopener noreferrer"
                 tabIndex={flipped ? 0 : -1}
-                className="min-h-10 inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-light-ink bg-light-2 px-3.5 font-mono text-[11px] font-bold uppercase tracking-wider text-light-ink hover:bg-accent hover:text-accent-ink transition-colors"
+                className="min-h-10 inline-flex items-center justify-center gap-1.5 rounded-full border-2 border-light-ink bg-light-2 px-3.5 font-mono text-[11px] font-bold uppercase tracking-wider text-light-ink hover:bg-accent hover:text-accent-ink active:scale-95 transition-all"
               >
                 <span>GitHub</span>
                 <ExternalLink className="h-3 w-3" aria-hidden="true" />
@@ -235,7 +243,7 @@ export function TarotCard({
             )}
           </div>
         </article>
-      </div>
+      </motion.div>
     </motion.div>
   );
 }
