@@ -169,9 +169,15 @@
   box-shadow: 3px 3px 0 oklch(13% 0.038 252 / 0.92);
 }
 
-/* Panel lift depth */
+/* Panel lift depth (lighter blur on mobile GPUs) */
 .panel-elevation {
-  box-shadow: 0 -24px 60px -20px oklch(4% 0.04 252 / 0.45);
+  box-shadow: 0 -10px 24px -14px oklch(4% 0.04 252 / 0.35);
+}
+
+@media (min-width: 1024px) {
+  .panel-elevation {
+    box-shadow: 0 -24px 60px -20px oklch(4% 0.04 252 / 0.45);
+  }
 }
 
 /* P3 Reload diagonal slash checkerboard ribbon */

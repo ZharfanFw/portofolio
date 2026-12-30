@@ -8,22 +8,36 @@ export function StickyReadingBar({ title }: { title: string }) {
   const [percent, setPercent] = useState(0);
 
   useEffect(() => {
+    let rafId: number | null = null;
+    let lastPercent = 0;
+
     const updateProgress = () => {
       const scrollable =
         document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollable <= 0) {
-        setPercent(100);
-        return;
+      const value =
+        scrollable <= 0
+          ? 100
+          : Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100)));
+      if (value !== lastPercent) {
+        lastPercent = value;
+        setPercent(value);
       }
-      const value = Math.min(100, Math.max(0, Math.round((window.scrollY / scrollable) * 100)));
-      setPercent(value);
+    };
+
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        updateProgress();
+      });
     };
 
     updateProgress();
-    window.addEventListener("scroll", updateProgress, { passive: true });
-    window.addEventListener("resize", updateProgress);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", updateProgress, { passive: true });
     return () => {
-      window.removeEventListener("scroll", updateProgress);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", updateProgress);
     };
   }, []);
@@ -34,7 +48,7 @@ export function StickyReadingBar({ title }: { title: string }) {
 
   return (
     <div className="fixed bottom-4 left-0 right-0 z-40 px-4 pointer-events-none">
-      <div className="pointer-events-auto mx-auto max-w-3xl rounded-full border border-rule/90 bg-paper-2/90 backdrop-blur-md px-3 py-2 dh-shadow flex items-center justify-between gap-3">
+      <div className="pointer-events-auto mx-auto max-w-3xl rounded-full border border-rule/90 bg-paper-2/95 lg:bg-paper-2/90 lg:backdrop-blur-md px-3 py-2 dh-shadow flex items-center justify-between gap-3">
         <button
           type="button"
           onClick={handleBackToTop}

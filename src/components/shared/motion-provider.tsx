@@ -10,15 +10,31 @@ export function MotionProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) {
-      return;
+    const isFinePointer = window.matchMedia("(pointer: fine)").matches;
+
+    // Skip Lenis RAF loop on touch devices so native mobile inertia stays 60-120fps.
+    if (prefersReduced || !isFinePointer) {
+      const handleNativeAnchor = (event: MouseEvent) => {
+        const target = event.target as HTMLElement | null;
+        const anchor = target?.closest("a[href^='#']") as HTMLAnchorElement | null;
+        if (!anchor) return;
+        const href = anchor.getAttribute("href");
+        if (!href || href === "#") return;
+        const destination = document.querySelector(href);
+        if (!destination) return;
+        event.preventDefault();
+        destination.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
+        history.replaceState(null, "", href);
+      };
+
+      document.addEventListener("click", handleNativeAnchor);
+      return () => document.removeEventListener("click", handleNativeAnchor);
     }
 
     const lenis = new Lenis({
-      duration: 1.05,
+      duration: 1.0,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
-      touchMultiplier: 1.2,
     });
 
     let rafId = 0;

@@ -14,7 +14,7 @@ export function ChapterMarquee({
   fast = false,
   className,
 }: ChapterMarqueeProps) {
-  const items = Array.from({ length: 10 });
+  const items = Array.from({ length: 8 });
 
   const toneClass =
     tone === "accent"
@@ -27,7 +27,7 @@ export function ChapterMarquee({
     <div
       aria-hidden="true"
       className={cn(
-        "marquee-wrap relative w-full overflow-hidden py-3 select-none",
+        "marquee-wrap relative w-full overflow-hidden py-3 select-none [contain:layout_paint]",
         toneClass,
         className
       )}
@@ -35,7 +35,7 @@ export function ChapterMarquee({
       <div
         className={cn(
           fast ? "animate-marquee-fast" : "animate-marquee",
-          "flex w-max items-center gap-8 whitespace-nowrap font-heading text-sm sm:text-base font-bold uppercase tracking-[0.22em]"
+          "flex w-max items-center gap-8 whitespace-nowrap font-heading text-sm sm:text-base font-bold uppercase tracking-[0.22em] will-change-transform"
         )}
       >
         {items.map((_, idx) => (

@@ -44,30 +44,59 @@ export function NavPill({
   useEffect(() => {
     if (mode !== "home") return;
 
+    let offsets: Array<{ href: string; top: number }> = [];
+    let rafId: number | null = null;
+    let lastActive = "#home";
+
+    const computeOffsets = () => {
+      offsets = HOME_NAV_ITEMS.map((item) => {
+        const el = document.querySelector(item.href);
+        const top = el ? el.getBoundingClientRect().top + window.scrollY : Infinity;
+        return { href: item.href, top };
+      });
+    };
+
     const updateActive = () => {
       const marker = window.scrollY + window.innerHeight * 0.36;
-      if (window.scrollY < 160) {
-        setActiveId("#home");
-        return;
-      }
+      let nextActive = "#home";
 
-      for (let i = HOME_NAV_ITEMS.length - 1; i >= 0; i -= 1) {
-        const item = HOME_NAV_ITEMS[i];
-        const el = document.querySelector(item.href);
-        if (el) {
-          const top = el.getBoundingClientRect().top + window.scrollY;
-          if (marker >= top) {
-            setActiveId(item.href);
-            return;
+      if (window.scrollY >= 160) {
+        for (let i = offsets.length - 1; i >= 0; i -= 1) {
+          if (marker >= offsets[i].top) {
+            nextActive = offsets[i].href;
+            break;
           }
         }
       }
-      setActiveId("#home");
+
+      if (nextActive !== lastActive) {
+        lastActive = nextActive;
+        setActiveId(nextActive);
+      }
     };
 
+    const onScroll = () => {
+      if (rafId !== null) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        updateActive();
+      });
+    };
+
+    const onResize = () => {
+      computeOffsets();
+      updateActive();
+    };
+
+    computeOffsets();
     updateActive();
-    window.addEventListener("scroll", updateActive, { passive: true });
-    return () => window.removeEventListener("scroll", updateActive);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
+    };
   }, [mode]);
 
   useEffect(() => {
@@ -95,14 +124,14 @@ export function NavPill({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setIsOpen(false)}
-            className="pointer-events-auto fixed inset-0 z-40 bg-black/65 backdrop-blur-xs md:hidden"
+            className="pointer-events-auto fixed inset-0 z-40 bg-black/75 lg:bg-black/65 lg:backdrop-blur-xs md:hidden"
           />
         )}
       </AnimatePresence>
 
       <nav
         aria-label="Primary navigation"
-        className="pointer-events-auto relative z-50 flex items-center gap-2 rounded-full border-2 border-light-ink/90 bg-paper/92 backdrop-blur-md px-2.5 py-1.5 shadow-poster-sm max-w-full"
+        className="pointer-events-auto relative z-50 flex items-center gap-2 rounded-full border-2 border-light-ink/90 bg-paper/95 lg:bg-paper/92 lg:backdrop-blur-md px-2.5 py-1.5 shadow-poster-sm max-w-full"
       >
         <div className="hidden md:flex items-center gap-0.5">
           {items.map((item) => {

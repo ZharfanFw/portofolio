@@ -9,6 +9,7 @@ import { siteConfig } from "@/data/site-config";
 import { systems } from "@/data/projects";
 import { CvAction } from "@/components/shared/cv-action";
 import { DH_EASE } from "@/components/shared/motion-reveal";
+import { useIsDesktop } from "@/lib/use-media-query";
 
 const CHAPTER_DOCK = [
   { num: "01", label: "Profile", href: "#about" },
@@ -98,26 +99,35 @@ function CollageCard({
   );
 }
 
+function DesktopCollage({ stageRef }: { stageRef: React.RefObject<HTMLElement | null> }) {
+  const { scrollYProgress } = useScroll({
+    target: stageRef,
+    offset: ["start start", "end end"],
+  });
+
+  return (
+    <>
+      {COLLAGE_CARDS.map((card) => (
+        <CollageCard key={card.code} card={card} progress={scrollYProgress} />
+      ))}
+    </>
+  );
+}
+
 export function Hero() {
   const stageRef = useRef<HTMLElement | null>(null);
+  const isDesktop = useIsDesktop();
 
-  // Fires across both mobile (0 -> ~100svh) and desktop (0 -> 175vh).
+  // Lightweight scroll parallax across both mobile and desktop.
   const { scrollYProgress: parallaxProgress } = useScroll({
     target: stageRef,
     offset: ["start start", "end start"],
   });
 
-  // Pinned collage reveal across desktop sticky range.
-  const { scrollYProgress: collageProgress } = useScroll({
-    target: stageRef,
-    offset: ["start start", "end end"],
-  });
-
-  const bgWordLeftX = useTransform(parallaxProgress, [0, 1], [0, -110]);
-  const bgWordRightX = useTransform(parallaxProgress, [0, 1], [0, 110]);
-  const portraitScale = useTransform(parallaxProgress, [0, 0.7], [1, 0.93]);
-  const portraitY = useTransform(parallaxProgress, [0, 1], [0, -28]);
-  const clockRotate = useTransform(parallaxProgress, [0, 1], [0, 120]);
+  const bgWordLeftX = useTransform(parallaxProgress, [0, 1], [0, -90]);
+  const bgWordRightX = useTransform(parallaxProgress, [0, 1], [0, 90]);
+  const portraitY = useTransform(parallaxProgress, [0, 1], [0, -24]);
+  const clockRotate = useTransform(parallaxProgress, [0, 1], [0, 110]);
 
   return (
     <section
@@ -133,22 +143,20 @@ export function Hero() {
         >
           <motion.span
             style={{ x: bgWordLeftX }}
-            className="font-heading font-bold uppercase whitespace-nowrap text-[24vw] lg:text-[18vw] leading-[0.8] tracking-tight text-stroke-dark -ml-6 will-change-transform"
+            className="font-heading font-bold uppercase whitespace-nowrap text-[24vw] lg:text-[18vw] leading-[0.8] tracking-tight text-light-ink/10 lg:text-stroke-dark -ml-6"
           >
             ZHARFAN
           </motion.span>
           <motion.span
             style={{ x: bgWordRightX }}
-            className="font-heading font-bold uppercase whitespace-nowrap text-[22vw] lg:text-[16vw] leading-[0.8] tracking-tight text-accent-strong/10 text-right -mr-4 will-change-transform"
+            className="font-heading font-bold uppercase whitespace-nowrap text-[22vw] lg:text-[16vw] leading-[0.8] tracking-tight text-accent-strong/10 text-right -mr-4"
           >
             PORTFOLIO
           </motion.span>
         </div>
 
-        {/* Floating collage cards that emerge on scroll (Desktop) */}
-        {COLLAGE_CARDS.map((card) => (
-          <CollageCard key={card.code} card={card} progress={collageProgress} />
-        ))}
+        {/* Mount 4 collage cards & their 20 useTransform hooks only on desktop */}
+        {isDesktop && <DesktopCollage stageRef={stageRef} />}
 
         {/* Top center eyebrow */}
         <motion.div
@@ -188,11 +196,11 @@ export function Hero() {
 
           {/* Centerpiece: Real Portrait in slanted P3 Reload poster frame */}
           <motion.div
-            style={{ scale: portraitScale, y: portraitY }}
-            initial={{ opacity: 0, y: 24, scale: 0.94 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.65, delay: 0.08, ease: DH_EASE }}
-            className="lg:col-span-4 relative flex flex-col items-center order-1 lg:order-2 will-change-transform"
+            style={{ y: portraitY }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.08, ease: DH_EASE }}
+            className="lg:col-span-4 relative flex flex-col items-center order-1 lg:order-2"
           >
             <div className="relative w-52 sm:w-72 lg:w-[19rem] xl:w-[21rem] aspect-[4/5]">
               {/* Hard cobalt offset plate */}
@@ -224,7 +232,7 @@ export function Hero() {
               <motion.div
                 style={{ rotate: clockRotate }}
                 aria-hidden="true"
-                className="absolute -top-5 -right-5 h-16 w-16 rounded-full border-2 border-light-ink bg-paper flex items-center justify-center shadow-poster-cobalt will-change-transform"
+                className="absolute -top-5 -right-5 h-16 w-16 rounded-full border-2 border-light-ink bg-paper flex items-center justify-center shadow-md lg:shadow-poster-cobalt"
               >
                 <svg viewBox="0 0 64 64" className="h-12 w-12">
                   <circle

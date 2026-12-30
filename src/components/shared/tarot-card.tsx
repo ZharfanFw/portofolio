@@ -41,7 +41,7 @@ export function TarotCard({
       <motion.div
         animate={{ rotateY: flipped ? 180 : 0 }}
         transition={{ type: "spring", stiffness: 250, damping: 24, mass: 0.85 }}
-        className="relative h-full min-h-[540px] w-full [transform-style:preserve-3d] will-change-transform"
+        className="relative h-full min-h-[540px] w-full [transform-style:preserve-3d]"
       >
         {/* Front Face: Bold editorial Arcana poster card */}
         <article
@@ -52,7 +52,7 @@ export function TarotCard({
             transform: "rotateY(0deg) translateZ(1px)",
           }}
           className={cn(
-            "absolute inset-0 flex flex-col gap-3.5 rounded-[1.5rem] border-2 border-rule bg-paper-2 p-5 transition-colors group-hover:border-accent shadow-poster-dark",
+            "absolute inset-0 flex flex-col gap-3.5 rounded-[1.5rem] border-2 border-rule bg-paper-2 p-5 transition-colors group-hover:border-accent shadow-md lg:shadow-poster-dark",
             flipped && "pointer-events-none"
           )}
         >

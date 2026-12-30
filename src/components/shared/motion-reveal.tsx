@@ -9,6 +9,7 @@ import {
   type MotionValue,
   type Variants,
 } from "framer-motion";
+import { useIsDesktop } from "@/lib/use-media-query";
 
 export const DH_EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -23,23 +24,23 @@ interface MotionRevealProps extends HTMLMotionProps<"div"> {
 
 const variantsMap: Record<NonNullable<MotionRevealProps["variant"]>, Variants> = {
   "fade-up": {
-    hidden: { opacity: 0, y: 28, scale: 0.975 },
-    visible: { opacity: 1, y: 0, scale: 1 },
+    hidden: { opacity: 0, y: 22 },
+    visible: { opacity: 1, y: 0 },
   },
   "fade-down": {
-    hidden: { opacity: 0, y: -24, scale: 0.98 },
-    visible: { opacity: 1, y: 0, scale: 1 },
+    hidden: { opacity: 0, y: -20 },
+    visible: { opacity: 1, y: 0 },
   },
   "fade-left": {
-    hidden: { opacity: 0, x: 24 },
+    hidden: { opacity: 0, x: 20 },
     visible: { opacity: 1, x: 0 },
   },
   "fade-right": {
-    hidden: { opacity: 0, x: -24 },
+    hidden: { opacity: 0, x: -20 },
     visible: { opacity: 1, x: 0 },
   },
   "scale-up": {
-    hidden: { opacity: 0, scale: 0.94 },
+    hidden: { opacity: 0, scale: 0.96 },
     visible: { opacity: 1, scale: 1 },
   },
 };
@@ -48,7 +49,7 @@ export function MotionReveal({
   children,
   variant = "fade-up",
   delay = 0,
-  duration = 0.52,
+  duration = 0.45,
   className = "",
   once = true,
   ...props
@@ -77,7 +78,6 @@ function ScrubWord({
   progress: MotionValue<number>;
   range: [number, number];
 }) {
-  // Keep floor readable so fast jumps never render invisible text.
   const opacity = useTransform(progress, range, [0.58, 1]);
   return (
     <motion.span style={{ opacity }} className="inline-block mr-[0.28em]">
@@ -86,12 +86,12 @@ function ScrubWord({
   );
 }
 
-export function ScrollScrubText({
+function DesktopScrubParagraph({
   text,
-  className = "",
+  className,
 }: {
   text: string;
-  className?: string;
+  className: string;
 }) {
   const containerRef = useRef<HTMLParagraphElement | null>(null);
   const { scrollYProgress } = useScroll({
@@ -116,5 +116,32 @@ export function ScrollScrubText({
         );
       })}
     </p>
+  );
+}
+
+export function ScrollScrubText({
+  text,
+  className = "",
+}: {
+  text: string;
+  className?: string;
+}) {
+  const isDesktop = useIsDesktop();
+
+  if (isDesktop) {
+    return <DesktopScrubParagraph text={text} className={className} />;
+  }
+
+  // Single lightweight reveal on mobile instead of 26 scroll-linked word nodes.
+  return (
+    <motion.p
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: "some" }}
+      transition={{ duration: 0.5, ease: DH_EASE }}
+      className={className}
+    >
+      {text}
+    </motion.p>
   );
 }
