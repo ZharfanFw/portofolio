@@ -116,7 +116,7 @@ export const educationData: EducationEntry[] = [
     period: "Sep 2024 — Present",
     description:
       "Focusing on **Operating Systems**, **Database Systems**, **Cloud Computing**, **Information Security**, and **Software Testing**.",
-    gpa: "GPA 3.47 / 4.00",
+    gpa: "GPA 3.58 / 4.00",
   },
   {
     institution: "SMA Negeri 24 Bandung",

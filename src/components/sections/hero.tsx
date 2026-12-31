@@ -278,7 +278,7 @@ export function Hero() {
             <div className="grid grid-cols-2 gap-2.5 w-full max-w-xs">
               <div className="rounded-xl border-2 border-light-ink bg-light-2 px-3.5 py-2.5 shadow-poster-sm">
                 <div className="font-heading text-2xl font-bold text-accent-strong leading-none tabular-nums">
-                  3.47
+                  3.58
                 </div>
                 <div className="font-mono text-[10px] uppercase tracking-wider text-light-muted mt-1">
                   GPA · CS @ UPI
